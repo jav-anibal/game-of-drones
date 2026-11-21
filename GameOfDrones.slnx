@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GameOfDrones.Domain/GameOfDrones.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GameOfDrones.Domain.Tests/GameOfDrones.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
