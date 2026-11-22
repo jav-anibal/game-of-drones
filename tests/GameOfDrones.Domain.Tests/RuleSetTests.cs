@@ -5,88 +5,88 @@ namespace GameOfDrones.Domain.Tests;
 public sealed class RuleSetTests
 {
     [Fact]
-    public void DefaultRules_ResolveStandardVictoriesAndTies()
+    public void Compare_DefaultRules_Works()
     {
         var rules = new RuleSet();
 
-        Assert.Equal(1, rules.CompareMoves("Paper", "Rock"));
-        Assert.Equal(1, rules.CompareMoves("Rock", "Scissors"));
-        Assert.Equal(1, rules.CompareMoves("Scissors", "Paper"));
+        Assert.Equal(1, rules.Compare("Paper", "Rock"));
+        Assert.Equal(1, rules.Compare("Rock", "Scissors"));
+        Assert.Equal(1, rules.Compare("Scissors", "Paper"));
 
-        Assert.Equal(-1, rules.CompareMoves("Rock", "Paper"));
-        Assert.Equal(0, rules.CompareMoves("rock", "ROCK"));
+        Assert.Equal(-1, rules.Compare("Rock", "Paper"));
+        Assert.Equal(0, rules.Compare("rock", "ROCK"));
     }
 
     [Fact]
-    public void AddRule_AllowsNewDynamicRule()
+    public void AddRule_NewRule_Works()
     {
         var rules = new RuleSet();
         rules.AddRule("Lizard", "Paper");
 
-        Assert.Equal(1, rules.CompareMoves("Lizard", "Paper"));
-        Assert.Equal(-1, rules.CompareMoves("Paper", "Lizard"));
+        Assert.Equal(1, rules.Compare("Lizard", "Paper"));
+        Assert.Equal(-1, rules.Compare("Paper", "Lizard"));
     }
 
     [Fact]
-    public void AddRule_WhenMoveBeatsItself_ThrowsDomainException()
+    public void AddRule_SameMove_Throws()
     {
         var rules = new RuleSet();
 
-        Assert.Throws<DomainException>(() => rules.AddRule("Rock", "Rock"));
+        Assert.Throws<GameException>(() => rules.AddRule("Rock", "Rock"));
     }
 
     [Fact]
-    public void CompareMoves_WhenMoveIsUnknown_ThrowsDomainException()
+    public void Compare_UnknownMove_Throws()
     {
         var rules = new RuleSet();
 
-        Assert.Throws<DomainException>(() => rules.CompareMoves("Spock", "Rock"));
+        Assert.Throws<GameException>(() => rules.Compare("Spock", "Rock"));
     }
 
     [Fact]
-    public void CompareMoves_WhenNoRuleConnectsKnownMoves_ReturnsZero()
+    public void Compare_NoRule_ReturnsZero()
     {
         var rules = new RuleSet();
         rules.AddRule("Scissors", "String");
         rules.AddRule("String", "Dog");
         rules.AddRule("Dog", "Paper");
 
-        Assert.Equal(0, rules.CompareMoves("Rock", "Dog"));
+        Assert.Equal(0, rules.Compare("Rock", "Dog"));
     }
 
     [Fact]
-    public void RemoveRule_WhenRuleExists_RemovesIt()
+    public void RemoveRule_Existing_Works()
     {
         var rules = new RuleSet();
         rules.RemoveRule("Scissors", "Paper");
 
-        Assert.Equal(0, rules.CompareMoves("Scissors", "Paper"));
+        Assert.Equal(0, rules.Compare("Scissors", "Paper"));
     }
 
     [Fact]
-    public void RemoveRule_WhenRuleDoesNotExist_ThrowsDomainException()
+    public void RemoveRule_Missing_Throws()
     {
         var rules = new RuleSet();
 
-        Assert.Throws<DomainException>(() => rules.RemoveRule("Rock", "Paper"));
+        Assert.Throws<GameException>(() => rules.RemoveRule("Rock", "Paper"));
     }
 
     [Fact]
-    public void AddRule_WhenReverseRuleExists_ThrowsDomainException()
+    public void AddRule_Reverse_Throws()
     {
         var rules = new RuleSet();
-        Assert.Throws<DomainException>(() => rules.AddRule("Rock", "Paper"));
+        Assert.Throws<GameException>(() => rules.AddRule("Rock", "Paper"));
 
     }
 
     [Fact]
-    public void AddRule_WhenReverseRuleWasRemoved_AllowsTheNewRule()
+    public void AddRule_ReverseAfterRemove_Works()
     {
         var rules = new RuleSet();
         rules.RemoveRule("Paper", "Rock");
         rules.AddRule("Rock", "Paper");
 
-        Assert.Equal(1, rules.CompareMoves("Rock", "Paper"));
+        Assert.Equal(1, rules.Compare("Rock", "Paper"));
 
     }
 }

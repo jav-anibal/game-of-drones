@@ -1,34 +1,39 @@
 namespace GameOfDrones.Domain;
 
+/// <summary>Una partida entre dos jugadores.</summary>
 public sealed class Match
 {
     public Match(string player1Name, string player2Name)
     {
-        Player1Name = NormalizeName(player1Name);
-        Player2Name = NormalizeName(player2Name);
+        Player1Name = CleanName(player1Name);
+        Player2Name = CleanName(player2Name);
 
+        // Nombres iguales harían ambiguas las victorias acumuladas.
         if (string.Equals(Player1Name, Player2Name, StringComparison.OrdinalIgnoreCase))
         {
-            throw new DomainException("Players must have different names.");
+            throw new GameException("Players must have different names.");
         }
     }
     public string Player1Name { get; }
 
     public string Player2Name { get; }
 
-    public int CurrentRound { get; private set; } = 1;
+    // Ronda actual y puntos de cada jugador.
+    public int Round { get; private set; } = 1;
 
-    public int Player1Score { get; private set; }
+    public int Score1 { get; private set; }
 
-    public int Player2Score { get; private set; }
+    public int Score2 { get; private set; }
 
+    // Nombre del ganador; es nulo hasta que termina la partida.
     public string? Winner { get; private set; }
 
-    private static string NormalizeName(string name)
+    // Quita espacios y rechaza nombres vacíos.
+    private static string CleanName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new DomainException("Player name cannot be empty.");
+            throw new GameException("Player name cannot be empty.");
         }
 
         return name.Trim();
