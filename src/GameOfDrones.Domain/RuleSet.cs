@@ -64,8 +64,7 @@ public sealed class RuleSet
         {
             return -1;
         }
-
-        throw new DomainException($"No rule defines a winner between '{first}' and '{second}'.");
+        return 0;
     }
 
     private void EnsureKnownMove(string move)
@@ -85,4 +84,6 @@ public sealed class RuleSet
 
         return move.Trim();
     }
+
+
 }

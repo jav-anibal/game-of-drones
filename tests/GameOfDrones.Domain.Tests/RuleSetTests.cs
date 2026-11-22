@@ -42,4 +42,15 @@ public sealed class RuleSetTests
 
         Assert.Throws<DomainException>(() => rules.CompareMoves("Spock", "Rock"));
     }
+
+    [Fact]
+    public void CompareMoves_WhenNoRuleConnectsKnownMoves_ReturnsZero()
+    {
+        var rules = new RuleSet();
+        rules.AddRule("Scissors", "String");
+        rules.AddRule("String", "Dog");
+        rules.AddRule("Dog", "Paper");
+
+        Assert.Equal(0, rules.CompareMoves("Rock", "Dog"));
+    }
 }
