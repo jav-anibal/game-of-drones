@@ -3,6 +3,7 @@ namespace GameOfDrones.Domain;
 /// <summary>Una partida entre dos jugadores.</summary>
 public sealed class Match
 {
+    private const int ScoreToWin = 3;
     private readonly RuleSet _rules;
     private string? _move1;
 
@@ -39,6 +40,11 @@ public sealed class Match
 
     public void Play(string move)
     {
+        if (Winner is not null)
+        {
+            throw new GameException("The match is already over.");
+        }
+
         move = _rules.CheckMove(move);
 
         if (_move1 is null)
@@ -56,6 +62,15 @@ public sealed class Match
         else if (result == -1)
         {
             Score2++;
+        }
+
+        if (Score1 == ScoreToWin)
+        {
+            Winner = Player1Name;
+        }
+        else if (Score2 == ScoreToWin)
+        {
+            Winner = Player2Name;
         }
 
         _move1 = null;

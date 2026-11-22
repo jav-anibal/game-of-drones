@@ -96,4 +96,59 @@ public sealed class MatchTests
         Assert.Equal(0, match.Score2);
         Assert.Equal(2, match.Round);
     }
+    private static void PlayRound(Match match, string move1, string move2)
+    {
+        match.Play(move1);
+        match.Play(move2);
+    }
+
+    [Fact]
+    public void Play_TwoWins_NoWinnerYet()
+    {
+        var match = CreateMatch();
+
+        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Paper", "Rock");
+
+        Assert.Null(match.Winner);
+    }
+
+    [Fact]
+    public void Play_Player1ThreeWins_SetsWinner()
+    {
+        var match = CreateMatch();
+
+        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Paper", "Rock");
+
+        Assert.Equal("Alice", match.Winner);
+        Assert.Equal(3, match.Score1);
+    }
+
+    [Fact]
+    public void Play_Player2ThreeWins_SetsWinner()
+    {
+        var match = CreateMatch();
+
+        PlayRound(match, "Rock", "Paper");
+        PlayRound(match, "Rock", "Paper");
+        PlayRound(match, "Rock", "Paper");
+
+        Assert.Equal("Bob", match.Winner);
+    }
+
+    [Fact]
+    public void Play_AfterMatchOver_Throws()
+    {
+        var match = CreateMatch();
+        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Paper", "Rock");
+
+        Assert.Throws<GameException>(() => match.Play("Rock"));
+        Assert.Equal(3, match.Score1);
+    }
+
+
 }
