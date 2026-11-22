@@ -30,16 +30,9 @@ public sealed class RuleSet
         losers.Add(loser);
     }
 
-    public bool IsKnownMove(string move)
+    private bool IsKnownMove(string move)
     {
-        var normalized = NormalizeMove(move);
-
-        if (_beatsMap.ContainsKey(normalized))
-        {
-            return true;
-        }
-
-        return _beatsMap.Values.Any(losers => losers.Contains(normalized));
+        return _beatsMap.ContainsKey(move) || _beatsMap.Values.Any(losers => losers.Contains(move));
     }
 
     public int CompareMoves(string firstMove, string secondMove)
