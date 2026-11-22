@@ -27,3 +27,6 @@ coverage*.json
 
 # Historial local del editor
 .history/
+*.db
+*.db-wal
+*.db-shm

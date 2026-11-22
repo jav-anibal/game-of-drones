@@ -1,6 +1,5 @@
 namespace GameOfDrones.Domain;
 
-/// <summary>Una partida entre dos jugadores.</summary>
 public sealed class Match
 {
     private const int ScoreToWin = 3;
