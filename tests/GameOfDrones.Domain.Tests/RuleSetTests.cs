@@ -53,4 +53,23 @@ public sealed class RuleSetTests
 
         Assert.Equal(0, rules.CompareMoves("Rock", "Dog"));
     }
+
+    [Fact]
+    public void RemoveRule_WhenRuleExists_RemovesIt()
+    {
+        var rules = new RuleSet();
+        rules.RemoveRule("Scissors", "Paper");
+
+        Assert.Equal(0, rules.CompareMoves("Scissors", "Paper"));
+    }
+
+    [Fact]
+    public void RemoveRule_WhenRuleDoesNotExist_ThrowsDomainException()
+    {
+        var rules = new RuleSet();
+
+        Assert.Throws<DomainException>(() => rules.RemoveRule("Rock", "Paper"));
+    }
+
+
 }

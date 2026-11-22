@@ -30,6 +30,17 @@ public sealed class RuleSet
         losers.Add(loser);
     }
 
+    public void RemoveRule(string winnerMove, string loserMove)
+    {
+        var winner = NormalizeMove(winnerMove);
+        var loser = NormalizeMove(loserMove);
+
+        if (!_beatsMap.TryGetValue(winner, out var losers) || !losers.Remove(loser))
+        {
+            throw new DomainException($"No rule exists where '{winner}' beats '{loser}'.");
+        }
+    }
+
     private bool IsKnownMove(string move)
     {
         return _beatsMap.ContainsKey(move) || _beatsMap.Values.Any(losers => losers.Contains(move));
