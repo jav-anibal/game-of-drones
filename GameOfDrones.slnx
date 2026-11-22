@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/GameOfDrones.Api/GameOfDrones.Api.csproj" />
     <Project Path="src/GameOfDrones.Domain/GameOfDrones.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">
