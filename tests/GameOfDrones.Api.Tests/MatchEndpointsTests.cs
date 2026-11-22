@@ -28,4 +28,18 @@ public class MatchEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetMatch_AfterCreate_ReturnsInitialState()
+    {
+        var created = await _client.PostAsJsonAsync("/matches", new { Player1Name = "Alice", Player2Name = "Bob" });
+
+        var response = await _client.GetAsync(created.Headers.Location);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var state = await response.Content.ReadFromJsonAsync<MatchResponse>();
+        Assert.Equal("Alice", state!.NextPlayer);
+    }
+
+
 }
