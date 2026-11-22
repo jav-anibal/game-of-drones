@@ -89,4 +89,31 @@ public sealed class RuleSetTests
         Assert.Equal(1, rules.Compare("Rock", "Paper"));
 
     }
+    [Fact]
+    public void Rules_Default_ListsThreeRules()
+    {
+        var rules = new RuleSet().Rules.ToList();
+
+        Assert.Equal(3, rules.Count);
+        Assert.Contains(("Paper", "Rock"), rules);
+    }
+
+    [Fact]
+    public void Rules_AfterRemove_DoesNotListIt()
+    {
+        var rules = new RuleSet();
+        rules.RemoveRule("Rock", "Scissors");
+
+        Assert.Equal(2, rules.Rules.Count());
+        Assert.DoesNotContain(("Rock", "Scissors"), rules.Rules);
+    }
+
+    [Fact]
+    public void NewRuleSet_FromList_UsesOnlyThoseRules()
+    {
+        var rules = new RuleSet(new[] { ("Fire", "Ice") });
+
+        Assert.Equal(1, rules.Compare("Fire", "Ice"));
+        Assert.Throws<GameException>(() => rules.Compare("Rock", "Paper"));
+    }
 }
