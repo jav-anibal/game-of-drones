@@ -23,6 +23,7 @@ public sealed class RuleSet
         {
             throw new GameException("A move cannot beat itself.");
         }
+
         // Una regla inversa haría que el resultado dependa del orden de los argumentos.
         if (_beats.TryGetValue(loser, out var reverse) && reverse.Contains(winner))
         {
@@ -59,11 +60,8 @@ public sealed class RuleSet
     /// <summary>Devuelve 1 si gana el primero, -1 si gana el segundo y 0 si no gana nadie.</summary>
     public int Compare(string first, string second)
     {
-        first = CleanMove(first);
-        second = CleanMove(second);
-
-        CheckMove(first);
-        CheckMove(second);
+        first = CheckMove(first);
+        second = CheckMove(second);
 
         if (string.Equals(first, second, StringComparison.OrdinalIgnoreCase))
         {
@@ -84,12 +82,17 @@ public sealed class RuleSet
         return 0;
     }
 
-    private void CheckMove(string move)
+    /// <summary>Limpia el movimiento y lanza error si no existe; devuelve el movimiento limpio.</summary>
+    public string CheckMove(string move)
     {
+        move = CleanMove(move);
+
         if (!Exists(move))
         {
             throw new GameException($"Unknown move '{move}'.");
         }
+
+        return move;
     }
 
     private static string CleanMove(string move)
@@ -101,6 +104,4 @@ public sealed class RuleSet
 
         return move.Trim();
     }
-
-
 }
