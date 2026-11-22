@@ -42,6 +42,28 @@ app.MapGet("/matches/{id:guid}", (Guid id, MatchStore store) =>
     return match is null ? Results.NotFound() : Results.Ok(MatchResponse.From(id, match));
 });
 
+// Juega un movimiento en una partida en curso.
+app.MapPost("/matches/{id:guid}/moves", (Guid id, PlayMoveRequest request, MatchStore store) =>
+{
+    var match = store.Get(id);
+
+    if (match is null)
+    {
+        return Results.NotFound();
+    }
+
+    try
+    {
+        match.Play(request.Move);
+
+        return Results.Ok(MatchResponse.From(id, match));
+    }
+    catch (GameException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+});
+
 app.Run();
 
 public partial class Program { }
