@@ -3,7 +3,10 @@ namespace GameOfDrones.Domain;
 /// <summary>Una partida entre dos jugadores.</summary>
 public sealed class Match
 {
-    public Match(string player1Name, string player2Name)
+    private readonly RuleSet _rules;
+    private string? _move1;
+
+    public Match(string player1Name, string player2Name, RuleSet rules)
     {
         Player1Name = CleanName(player1Name);
         Player2Name = CleanName(player2Name);
@@ -13,7 +16,10 @@ public sealed class Match
         {
             throw new GameException("Players must have different names.");
         }
+
+        _rules = rules;
     }
+
     public string Player1Name { get; }
 
     public string Player2Name { get; }
@@ -27,6 +33,34 @@ public sealed class Match
 
     // Nombre del ganador; es nulo hasta que termina la partida.
     public string? Winner { get; private set; }
+
+    // El jugador 1 abre cada ronda y el jugador 2 la cierra.
+    public string NextPlayer => _move1 is null ? Player1Name : Player2Name;
+
+    public void Play(string move)
+    {
+        move = _rules.CheckMove(move);
+
+        if (_move1 is null)
+        {
+            _move1 = move;
+            return;
+        }
+
+        var result = _rules.Compare(_move1, move);
+
+        if (result == 1)
+        {
+            Score1++;
+        }
+        else if (result == -1)
+        {
+            Score2++;
+        }
+
+        _move1 = null;
+        Round++;
+    }
 
     // Quita espacios y rechaza nombres vacíos.
     private static string CleanName(string name)
