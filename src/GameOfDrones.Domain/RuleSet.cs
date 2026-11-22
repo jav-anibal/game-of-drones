@@ -2,17 +2,33 @@ namespace GameOfDrones.Domain;
 
 public sealed class RuleSet
 {
-    // Cada movimiento clave vence a todos los movimientos de su conjunto.
+
     private readonly Dictionary<string, HashSet<string>> _beats = new(StringComparer.OrdinalIgnoreCase);
 
-    // Empieza con las reglas por defecto de Piedra-Papel-Tijera.
-    public RuleSet()
+    // Reglas clásicas de Piedra-Papel-Tijera.
+    private static readonly (string Winner, string Loser)[] DefaultRules =
     {
-        AddRule("Paper", "Rock");
-        AddRule("Rock", "Scissors");
-        AddRule("Scissors", "Paper");
+        ("Paper", "Rock"),
+        ("Rock", "Scissors"),
+        ("Scissors", "Paper")
+};
+
+    public RuleSet() : this(DefaultRules)
+    {
     }
 
+    // Con lista: usa solo esas reglas, sin mezclar las de por defecto.
+    public RuleSet(IEnumerable<(string Winner, string Loser)> rules)
+    {
+        foreach (var (winner, loser) in rules)
+        {
+            AddRule(winner, loser);
+        }
+    }
+
+    // Convierte el diccionario en una lista de pares (ganador, perdedor).
+    public IEnumerable<(string Winner, string Loser)> Rules =>
+        _beats.SelectMany(pair => pair.Value.Select(loser => (Winner: pair.Key, Loser: loser)));
     /// <summary>Registra que el movimiento ganador vence al movimiento perdedor.</summary>
     public void AddRule(string winner, string loser)
     {
