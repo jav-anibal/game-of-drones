@@ -10,6 +10,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<GameDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Game")));
 
+// Una única instancia guarda las partidas en curso mientras el servidor esté encendido.
+builder.Services.AddSingleton<MatchStore>();
+
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
@@ -17,18 +20,26 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Creando una partida. Si los nombres no son válidos, el dominio lanza GameException.
-app.MapPost("/matches", (CreateMatchRequest request) =>
+app.MapPost("/matches", (CreateMatchRequest request, MatchStore store) =>
 {
     try
     {
         var match = new Match(request.Player1Name, request.Player2Name, new RuleSet());
+        var id = store.Add(match);
 
-        return Results.Created("/matches", new { match.Player1Name, match.Player2Name, match.NextPlayer });
+        return Results.Created($"/matches/{id}", MatchResponse.From(id, match));
     }
     catch (GameException ex)
     {
         return Results.BadRequest(new { error = ex.Message });
     }
+});
+
+app.MapGet("/matches/{id:guid}", (Guid id, MatchStore store) =>
+{
+    var match = store.Get(id);
+
+    return match is null ? Results.NotFound() : Results.Ok(MatchResponse.From(id, match));
 });
 
 app.Run();
