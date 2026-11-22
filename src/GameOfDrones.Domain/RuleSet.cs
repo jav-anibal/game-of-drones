@@ -2,8 +2,10 @@ namespace GameOfDrones.Domain;
 
 public sealed class RuleSet
 {
+    // Cada movimiento clave vence a todos los movimientos de su conjunto.
     private readonly Dictionary<string, HashSet<string>> _beatsMap = new(StringComparer.OrdinalIgnoreCase);
 
+    // Empieza con las reglas por defecto de Piedra-Papel-Tijera.
     public RuleSet()
     {
         AddRule("Paper", "Rock");
@@ -11,6 +13,7 @@ public sealed class RuleSet
         AddRule("Scissors", "Paper");
     }
 
+    /// <summary>Registra que el movimiento ganador vence al movimiento perdedor.</summary>
     public void AddRule(string winnerMove, string loserMove)
     {
         var winner = NormalizeMove(winnerMove);
@@ -20,6 +23,7 @@ public sealed class RuleSet
         {
             throw new DomainException("A move cannot beat itself.");
         }
+        // Una regla inversa haría que el resultado dependa del orden de los argumentos.
         if (_beatsMap.TryGetValue(loser, out var reverseLosers) && reverseLosers.Contains(winner))
         {
             throw new DomainException($"'{loser}' already beats '{winner}'.");
@@ -34,6 +38,7 @@ public sealed class RuleSet
         losers.Add(loser);
     }
 
+    /// <summary>Quita una regla existente; lanza error si no existe.</summary>
     public void RemoveRule(string winnerMove, string loserMove)
     {
         var winner = NormalizeMove(winnerMove);
@@ -45,11 +50,13 @@ public sealed class RuleSet
         }
     }
 
+    // Espera un movimiento ya normalizado.
     private bool IsKnownMove(string move)
     {
         return _beatsMap.ContainsKey(move) || _beatsMap.Values.Any(losers => losers.Contains(move));
     }
 
+    /// <summary>Devuelve 1 si gana el primero, -1 si gana el segundo y 0 si no gana nadie.</summary>
     public int CompareMoves(string firstMove, string secondMove)
     {
         var first = NormalizeMove(firstMove);
@@ -72,6 +79,8 @@ public sealed class RuleSet
         {
             return -1;
         }
+
+        // Movimientos conocidos sin regla entre ellos: no gana nadie.
         return 0;
     }
 
