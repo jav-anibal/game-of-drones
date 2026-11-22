@@ -1,0 +1,154 @@
+namespace GameOfDrones.Domain.Tests;
+
+public sealed class MatchTests
+{
+    private static Match CreateMatch()
+    {
+        return new Match("Alice", "Bob", new RuleSet());
+    }
+
+    [Fact]
+    public void NewMatch_StartsEmpty()
+    {
+        var match = CreateMatch();
+
+        Assert.Equal(1, match.Round);
+        Assert.Equal(0, match.Score1);
+        Assert.Equal(0, match.Score2);
+        Assert.Null(match.Winner);
+    }
+
+    [Theory]
+    [InlineData("", "Bob")]
+    [InlineData("Alice", " ")]
+    [InlineData("Alice", "alice")]
+    public void NewMatch_InvalidNames_Throws(string player1Name, string player2Name)
+    {
+        Assert.Throws<GameException>(() => new Match(player1Name, player2Name, new RuleSet()));
+    }
+
+    [Fact]
+    public void NewMatch_Player1Starts()
+    {
+        var match = CreateMatch();
+
+        Assert.Equal("Alice", match.NextPlayer);
+    }
+
+    [Fact]
+    public void Play_UnknownMove_Throws()
+    {
+        var match = CreateMatch();
+
+        Assert.Throws<GameException>(() => match.Play("Spock"));
+        Assert.Equal("Alice", match.NextPlayer);
+    }
+
+    [Fact]
+    public void Play_FirstMove_PassesTurn()
+    {
+        var match = CreateMatch();
+
+        match.Play("Rock");
+
+        Assert.Equal("Bob", match.NextPlayer);
+        Assert.Equal(1, match.Round);
+        Assert.Equal(0, match.Score1);
+        Assert.Equal(0, match.Score2);
+    }
+
+    [Fact]
+    public void Play_Player1Wins_AddsScore1()
+    {
+        var match = CreateMatch();
+
+        match.Play("Paper");
+        match.Play("Rock");
+
+        Assert.Equal(1, match.Score1);
+        Assert.Equal(0, match.Score2);
+        Assert.Equal(2, match.Round);
+        Assert.Equal("Alice", match.NextPlayer);
+    }
+
+    [Fact]
+    public void Play_Player2Wins_AddsScore2()
+    {
+        var match = CreateMatch();
+
+        match.Play("Rock");
+        match.Play("Paper");
+
+        Assert.Equal(0, match.Score1);
+        Assert.Equal(1, match.Score2);
+        Assert.Equal(2, match.Round);
+    }
+
+    [Fact]
+    public void Play_Draw_KeepsScore()
+    {
+        var match = CreateMatch();
+
+        match.Play("Rock");
+        match.Play("Rock");
+
+        Assert.Equal(0, match.Score1);
+        Assert.Equal(0, match.Score2);
+        Assert.Equal(2, match.Round);
+    }
+    private static void PlayRound(Match match, string move1, string move2)
+    {
+        match.Play(move1);
+        match.Play(move2);
+    }
+
+    [Fact]
+    public void Play_TwoWins_NoWinnerYet()
+    {
+        var match = CreateMatch();
+
+        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Paper", "Rock");
+
+        Assert.Null(match.Winner);
+    }
+
+    [Fact]
+    public void Play_Player1ThreeWins_SetsWinner()
+    {
+        var match = CreateMatch();
+
+        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Paper", "Rock");
+
+        Assert.Equal("Alice", match.Winner);
+        Assert.Equal(3, match.Score1);
+    }
+
+    [Fact]
+    public void Play_Player2ThreeWins_SetsWinner()
+    {
+        var match = CreateMatch();
+
+        PlayRound(match, "Rock", "Paper");
+        PlayRound(match, "Rock", "Paper");
+        PlayRound(match, "Rock", "Paper");
+
+        Assert.Equal("Bob", match.Winner);
+    }
+
+    [Fact]
+    public void Play_AfterMatchOver_Throws()
+    {
+        var match = CreateMatch();
+        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Paper", "Rock");
+
+        Assert.Throws<GameException>(() => match.Play("Rock"));
+        Assert.Equal(3, match.Score1);
+    }
+
+
+}
