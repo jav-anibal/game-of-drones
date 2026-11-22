@@ -53,5 +53,21 @@ public class MatchEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal("Bob", state!.NextPlayer);
     }
 
+    [Fact]
+    public async Task FinishedMatch_CountsAsWinForWinner()
+    {
+        var alice = $"Alice-{Guid.NewGuid()}";
+        var created = await _client.PostAsJsonAsync("/matches", new { Player1Name = alice, Player2Name = "Bob" });
+
+        for (var round = 0; round < 3; round++)
+        {
+            await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Rock" });
+            await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Scissors" });
+        }
+
+        var wins = await _client.GetFromJsonAsync<List<WinsResponse>>("/wins");
+        Assert.Equal(1, wins!.Single(w => w.Player == alice).Wins);
+    }
+
 
 }
