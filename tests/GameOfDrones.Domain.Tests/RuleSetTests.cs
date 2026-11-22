@@ -71,5 +71,22 @@ public sealed class RuleSetTests
         Assert.Throws<DomainException>(() => rules.RemoveRule("Rock", "Paper"));
     }
 
+    [Fact]
+    public void AddRule_WhenReverseRuleExists_ThrowsDomainException()
+    {
+        var rules = new RuleSet();
+        Assert.Throws<DomainException>(() => rules.AddRule("Rock", "Paper"));
 
+    }
+
+    [Fact]
+    public void AddRule_WhenReverseRuleWasRemoved_AllowsTheNewRule()
+    {
+        var rules = new RuleSet();
+        rules.RemoveRule("Paper", "Rock");
+        rules.AddRule("Rock", "Paper");
+
+        Assert.Equal(1, rules.CompareMoves("Rock", "Paper"));
+
+    }
 }

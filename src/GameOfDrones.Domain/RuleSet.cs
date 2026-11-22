@@ -20,6 +20,10 @@ public sealed class RuleSet
         {
             throw new DomainException("A move cannot beat itself.");
         }
+        if (_beatsMap.TryGetValue(loser, out var reverseLosers) && reverseLosers.Contains(winner))
+        {
+            throw new DomainException($"'{loser}' already beats '{winner}'.");
+        }
 
         if (!_beatsMap.TryGetValue(winner, out var losers))
         {
