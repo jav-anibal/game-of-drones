@@ -41,5 +41,17 @@ public class MatchEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal("Alice", state!.NextPlayer);
     }
 
+    [Fact]
+    public async Task PlayMove_FirstMove_PassesTurnToPlayer2()
+    {
+        var created = await _client.PostAsJsonAsync("/matches", new { Player1Name = "Alice", Player2Name = "Bob" });
+
+        var response = await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Rock" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var state = await response.Content.ReadFromJsonAsync<MatchResponse>();
+        Assert.Equal("Bob", state!.NextPlayer);
+    }
+
 
 }
