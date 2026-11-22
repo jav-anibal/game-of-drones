@@ -4,6 +4,7 @@
     <Project Path="src/GameOfDrones.Domain/GameOfDrones.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/GameOfDrones.Api.Tests/GameOfDrones.Api.Tests.csproj" />
     <Project Path="tests/GameOfDrones.Domain.Tests/GameOfDrones.Domain.Tests.csproj" />
   </Folder>
 </Solution>
