@@ -1,61 +1,71 @@
 # Game of Drones
 
-Juego de Piedra-Papel-Tijera para dos jugadores con reglas que se pueden cambiar.
-Gana la partida el primero que gane 3 rondas.
+Aplicación web para dos jugadores basada en Piedra, Papel y Tijera, con movimientos y reglas configurables. El primer jugador que gana tres rondas consigue la partida.
 
-**Estado:** el backend (.NET) está terminado.
-Usa SQLite y crea el archivo solo la primera vez que arranca.
+**Demo:** [Pendiente: URL ]
 
-## Cómo ejecutarlo
+## Tecnologías
+
+- **Frontend:** Angular 22.
+- **Backend:** C# y ASP.NET Core (.NET 10).
+- **Persistencia:** Entity Framework Core y SQLite.
+- **Pruebas:** xUnit y pruebas de integración de ASP.NET Core.
+
+## Ejecución local
+
+Requisitos: .NET 10 SDK, Node.js y npm.
+
+**1. Iniciar el backend** (desde la raíz del repositorio):
 
 ```bash
 dotnet run --project src/GameOfDrones.Api
 ```
 
-La API queda en `http://localhost:5245`. El archivo `gameofdrones.db` se crea automáticamente.
+API local: `http://localhost:5245`. La base de datos SQLite se crea automáticamente si no existe.
 
-## Cómo lanzar los tests
+**2. Iniciar Angular** (en otra terminal):
+
+```bash
+cd src/GameOfDrones.Web
+npm ci
+npm start
+```
+
+Frontend local: `http://localhost:4200`. Durante el desarrollo, Angular redirige las peticiones `/api` al backend mediante un proxy.
+
+## Pruebas
+
+Desde la raíz del repositorio:
 
 ```bash
 dotnet test
 ```
 
-## Cómo funciona el juego
-
-- El jugador 1 abre cada ronda y el jugador 2 la cierra. Es el backend el que decide a quién le toca.
-- Reglas por defecto: Paper gana a Rock, Rock gana a Scissors y Scissors gana a Paper.
-- Si entre dos movimientos no hay ninguna regla, esa ronda no la gana nadie.
-- Gana la partida el primero que llega a 3 rondas ganadas.
-- Las partidas terminadas se guardan en la base de datos y las victorias de cada jugador se cuentan a partir de ellas.
-
 ## API
 
-| Método | Ruta | Qué hace |
+| Método | Ruta | Descripción |
 | --- | --- | --- |
-| POST | `/matches` | Crea una partida. Cuerpo: `{"player1Name":"Alice","player2Name":"Bob"}` |
-| GET | `/matches/{id}` | Devuelve el estado de una partida |
-| POST | `/matches/{id}/moves` | Juega un movimiento. Cuerpo: `{"move":"Rock"}` |
-| GET | `/wins` | Victorias de cada jugador |
-| GET | `/rules` | Lista las reglas actuales |
-| POST | `/rules` | Añade una regla. Cuerpo: `{"winner":"Scissors","loser":"String"}` |
-| DELETE | `/rules?winner=X&loser=Y` | Quita una regla |
+| POST | `/matches` | Crear una partida |
+| GET | `/matches/{id}` | Consultar su estado |
+| POST | `/matches/{id}/moves` | Registrar un movimiento |
+| GET | `/wins` | Consultar victorias acumuladas |
+| GET | `/rules` | Consultar reglas |
+| POST | `/rules` | Añadir una regla |
+| DELETE | `/rules?winner=X&loser=Y` | Eliminar una regla |
 
-Errores: `400` con `{"error":"..."}` cuando se rompe una regla del juego (nombres vacíos o repetidos, movimiento que no existe, jugar con la partida ya terminada). `404` cuando la partida no existe.
+## Organización
 
-## Estructura del proyecto
+- `src/GameOfDrones.Domain`: reglas y estado de las partidas, independientes de la API.
+- `src/GameOfDrones.Api`: endpoints y persistencia de resultados.
+- `src/GameOfDrones.Web`: interfaz Angular.
+- `tests/`: pruebas unitarias del dominio y de integración de la API.
 
-```
-src/GameOfDrones.Domain           Reglas del juego (RuleSet, Match). Sin base de datos ni web.
-src/GameOfDrones.Api              API web con ASP.NET Core + EF Core (SQLite)
-tests/GameOfDrones.Domain.Tests   Tests de las reglas del juego
-tests/GameOfDrones.Api.Tests      Tests de los endpoints
-```
+El desarrollo sigue el flujo `feature/*` → `develop` → `main`.
 
-## Decisiones que tomé
+## Estado y limitaciones
 
-- **El backend manda.** Los turnos, la validación de movimientos y el ganador los decide el dominio, no la pantalla.
-- **Los movimientos son texto, no un enum**, para poder cambiar las reglas mientras la app está en marcha, sin recompilar.
-- **Estructura simple.** Sin repositorios, capas extra ni patrones que no hacían falta.
-- **SQLite con `EnsureCreated`**, para que el proyecto se ejecute sin pasos extra.
-- **Las victorias se cuentan** a partir de las partidas terminadas, así no hay un contador que pueda desajustarse.
-- Cada partida nueva recibe una **copia** de las reglas actuales, así que cambiar reglas no afecta a las partidas que ya están en curso.
+- La interfaz permite disputar partidas; la gestión de reglas está disponible mediante la API.
+- Los resultados de partidas terminadas se guardan en SQLite. Las partidas activas y los cambios de reglas se mantienen en memoria y se pierden al reiniciar el servidor.
+- **Pendiente:** mostrar el historial de resultados por ronda y ofrecer la edición de reglas desde la interfaz.
+
+**Despliegue:** [Pendiente: ]

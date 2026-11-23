@@ -32,4 +32,13 @@ export class GameApi {
   playMove(matchId: string, move: string) {
     return this.http.post<Match>(`/api/matches/${matchId}/moves`, { move });
   }
+  addRule(rule: Rule) {
+    return this.http.post<Rule>('/api/rules', rule);
+  }
+
+  removeRule(rule: Rule) {
+    return this.http.delete<void>('/api/rules', {
+      params: { winner: rule.winner, loser: rule.loser },
+    });
+  }
 }
