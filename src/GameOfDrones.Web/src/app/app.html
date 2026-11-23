@@ -1,8 +1,24 @@
 <h1>Game of Drones</h1>
 
-<h2>Rules</h2>
-<ul>
-  @for (rule of rules(); track rule.winner + rule.loser) {
-    <li>{{ rule.winner }} beats {{ rule.loser }}</li>
+@if (error()) {
+  <p>{{ error() }}</p>
+}
+
+@if (match(); as m) {
+  <p>Round {{ m.round }}</p>
+  <p>{{ m.player1Name }}: {{ m.score1 }} - {{ m.player2Name }}: {{ m.score2 }}</p>
+
+  @if (m.winner) {
+    <h2>{{ m.winner }} wins the match!</h2>
+    <button (click)="newGame()">Play again</button>
+  } @else {
+    <h2>{{ m.nextPlayer }}, choose your move</h2>
+    @for (move of moves(); track move) {
+      <button (click)="play(m.id, move)">{{ move }}</button>
+    }
   }
-</ul>
+} @else {
+  <input #player1 placeholder="Player 1 name" />
+  <input #player2 placeholder="Player 2 name" />
+  <button (click)="start(player1.value, player2.value)">Start</button>
+}
