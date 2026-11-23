@@ -10,5 +10,5 @@ public class GameDbContext : DbContext
     }
 
     public DbSet<MatchRecord> Matches => Set<MatchRecord>();
-    public DbSet<RuleRecord> Rules => Set<RuleRecord>();
+
 }
