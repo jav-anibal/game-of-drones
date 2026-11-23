@@ -18,10 +18,15 @@
     }
   }
 } @else {
+  <h2>Enter the players' names</h2>
   <input #player1 placeholder="Player 1 name" />
   <input #player2 placeholder="Player 2 name" />
-  <button (click)="start(player1.value, player2.value)">Start</button>
-  <h2>Rules</h2>
+  <button class="start" (click)="start(player1.value, player2.value)">Start</button>
+
+  <hr />
+
+  <h2>Customize the game</h2>
+  <p>Change which move beats which. Changes apply to the next game.</p>
   <ul>
     @for (rule of rules(); track rule.winner + rule.loser) {
       <li>
@@ -32,5 +37,5 @@
   </ul>
   <input #winner placeholder="Winner move" />
   <input #loser placeholder="Loser move" />
-  <button (click)="addRule(winner.value, loser.value)">Add rule</button>
+  <button class="add-rule" (click)="addRule(winner.value, loser.value)">Add rule</button>
 }
