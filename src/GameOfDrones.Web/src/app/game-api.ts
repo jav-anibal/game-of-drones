@@ -22,22 +22,22 @@ export class GameApi {
   private readonly http = inject(HttpClient);
 
   getRules() {
-    return this.http.get<Rule[]>('/api/rules');
+    return this.http.get<Rule[]>('/rules');
   }
 
   createMatch(player1Name: string, player2Name: string) {
-    return this.http.post<Match>('/api/matches', { player1Name, player2Name });
+    return this.http.post<Match>('/matches', { player1Name, player2Name });
   }
 
   playMove(matchId: string, move: string) {
-    return this.http.post<Match>(`/api/matches/${matchId}/moves`, { move });
+    return this.http.post<Match>(`/matches/${matchId}/moves`, { move });
   }
   addRule(rule: Rule) {
-    return this.http.post<Rule>('/api/rules', rule);
+    return this.http.post<Rule>('/rules', rule);
   }
 
   removeRule(rule: Rule) {
-    return this.http.delete<void>('/api/rules', {
+    return this.http.delete<void>('/rules', {
       params: { winner: rule.winner, loser: rule.loser },
     });
   }
