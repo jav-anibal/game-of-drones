@@ -2,7 +2,7 @@
 
 Aplicación web para dos jugadores basada en Piedra, Papel y Tijera, con movimientos y reglas configurables. El primer jugador que gana tres rondas consigue la partida.
 
-**Demo:** [Pendiente: URL ]
+**Demo:** https://games-of-drones.vercel.app
 
 ## Tecnologías
 
@@ -64,8 +64,8 @@ El desarrollo sigue el flujo `feature/*` → `develop` → `main`.
 
 ## Estado y limitaciones
 
-- La interfaz permite disputar partidas; la gestión de reglas está disponible mediante la API.
+- La interfaz permite disputar partidas y editar las reglas entre partidas.
 - Los resultados de partidas terminadas se guardan en SQLite. Las partidas activas y los cambios de reglas se mantienen en memoria y se pierden al reiniciar el servidor.
-- **Pendiente:** mostrar el historial de resultados por ronda y ofrecer la edición de reglas desde la interfaz.
+- **Pendiente:** historial de resultados por ronda y mostrar en pantalla las victorias acumuladas (hoy solo por la API).
 
-**Despliegue:** [Pendiente: ]
+**Despliegue:** Vercel, en un solo contenedor Docker: la API sirve también el Angular compilado. Las partidas en curso, las reglas y la base de datos SQLite (`/tmp`) viven en el contenedor, así que se pueden perder si Vercel lo reinicia o lo escala a cero. La primera visita tras un periodo de inactividad puede tardar unos segundos.
