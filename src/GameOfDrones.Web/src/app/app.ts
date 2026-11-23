@@ -8,7 +8,7 @@ import { GameApi, Match, Rule } from './game-api';
 })
 export class App {
   private readonly api = inject(GameApi);
-  private readonly rules = signal<Rule[]>([]);
+  protected readonly rules = signal<Rule[]>([]);
 
   protected readonly match = signal<Match | null>(null);
   protected readonly error = signal('');
@@ -39,6 +39,20 @@ export class App {
     this.loadRules();
   }
 
+  protected addRule(winner: string, loser: string) {
+    this.api.addRule({ winner, loser }).subscribe({
+      next: () => this.rulesChanged(),
+      error: (response) => this.showError(response),
+    });
+  }
+
+  protected removeRule(rule: Rule) {
+    this.api.removeRule(rule).subscribe({
+      next: () => this.rulesChanged(),
+      error: (response) => this.showError(response),
+    });
+  }
+
   private loadRules() {
     this.api.getRules().subscribe((rules) => this.rules.set(rules));
   }
@@ -46,6 +60,10 @@ export class App {
   private showMatch(match: Match) {
     this.error.set('');
     this.match.set(match);
+  }
+  private rulesChanged() {
+    this.error.set('');
+    this.loadRules();
   }
 
   private showError(response: HttpErrorResponse) {
