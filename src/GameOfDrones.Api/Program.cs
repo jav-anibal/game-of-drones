@@ -1,4 +1,3 @@
-
 using GameOfDrones.Api;
 using GameOfDrones.Api.Data;
 using GameOfDrones.Domain;
@@ -12,25 +11,18 @@ builder.Services.AddDbContext<GameDbContext>(options =>
 
 // Una única instancia guarda las partidas en curso mientras el servidor esté encendido.
 builder.Services.AddSingleton<MatchStore>();
+
 // Reglas compartidas por todas las partidas nuevas; se pierden al reiniciar.
 builder.Services.AddSingleton(new RuleSet());
 
-// ============================================================================
-// CONSTRUCCIÓN DEL PIPELINE
-// ============================================================================
 var app = builder.Build();
+
 using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<GameDbContext>().Database.EnsureCreated();
 }
 
-
-
-// ============================================================================
-// ENDPOINTS: PARTIDAS
-// ============================================================================
-
-// Creando una partida. Si los nombres no son válidos, el dominio lanza GameException.
+// Crea una partida. Si los nombres no son válidos, el dominio lanza GameException.
 app.MapPost("/matches", (CreateMatchRequest request, MatchStore store, RuleSet rules) =>
 {
     try
@@ -47,6 +39,7 @@ app.MapPost("/matches", (CreateMatchRequest request, MatchStore store, RuleSet r
     }
 });
 
+// Devuelve el estado de una partida en curso.
 app.MapGet("/matches/{id:guid}", (Guid id, MatchStore store) =>
 {
     var match = store.Get(id);
@@ -89,21 +82,12 @@ app.MapPost("/matches/{id:guid}/moves", (Guid id, PlayMoveRequest request, Match
     }
 });
 
-// ============================================================================
-// ENDPOINTS: ESTADÍSTICAS
-// ============================================================================
-
 // Victorias por jugador: se cuentan las partidas terminadas.
 app.MapGet("/wins", (GameDbContext db) =>
     db.Matches
         .GroupBy(m => m.WinnerName)
         .Select(g => new WinsResponse(g.Key, g.Count()))
         .ToList());
-
-
-// ============================================================================
-// ENDPOINTS: REGLAS
-// ============================================================================
 
 // Lista las reglas actuales.
 app.MapGet("/rules", (RuleSet rules) =>
@@ -139,8 +123,7 @@ app.MapDelete("/rules", (string winner, string loser, RuleSet rules) =>
     }
 });
 
-
-//============= MAIN ===================
 app.Run();
 
+// Program para los tests de integración.
 public partial class Program { }
