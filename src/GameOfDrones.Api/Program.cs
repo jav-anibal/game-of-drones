@@ -17,6 +17,9 @@ builder.Services.AddSingleton(new RuleSet());
 
 var app = builder.Build();
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<GameDbContext>().Database.EnsureCreated();
