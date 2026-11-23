@@ -30,3 +30,5 @@ coverage*.json
 *.db
 *.db-wal
 *.db-shm
+.vercel
+.env*

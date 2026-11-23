@@ -1,6 +1,5 @@
 {
-  "/api": {
-    "target": "http://localhost:5245",
-    "pathRewrite": { "^/api": "" }
-  }
+  "/matches": { "target": "http://localhost:5245" },
+  "/rules": { "target": "http://localhost:5245" },
+  "/wins": { "target": "http://localhost:5245" }
 }
