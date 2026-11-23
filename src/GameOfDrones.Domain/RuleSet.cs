@@ -2,7 +2,7 @@ namespace GameOfDrones.Domain;
 
 public sealed class RuleSet
 {
-
+    // Cada movimiento clave vence a todos los movimientos de su conjunto.
     private readonly Dictionary<string, HashSet<string>> _beats = new(StringComparer.OrdinalIgnoreCase);
 
     // Reglas clásicas de Piedra-Papel-Tijera.
@@ -11,8 +11,9 @@ public sealed class RuleSet
         ("Paper", "Rock"),
         ("Rock", "Scissors"),
         ("Scissors", "Paper")
-};
+    };
 
+    // Sin parámetros: usa las reglas por defecto.
     public RuleSet() : this(DefaultRules)
     {
     }
@@ -29,7 +30,6 @@ public sealed class RuleSet
     // Convierte el diccionario en una lista de pares (ganador, perdedor).
     public IEnumerable<(string Winner, string Loser)> Rules =>
         _beats.SelectMany(pair => pair.Value.Select(loser => (Winner: pair.Key, Loser: loser)));
-    /// <summary>Registra que el movimiento ganador vence al movimiento perdedor.</summary>
     public void AddRule(string winner, string loser)
     {
         winner = CleanMove(winner);
@@ -55,7 +55,7 @@ public sealed class RuleSet
         losers.Add(loser);
     }
 
-    /// <summary>Quita una regla existente; lanza error si no existe.</summary>
+    // Quita una regla existente; lanza error si no existe
     public void RemoveRule(string winner, string loser)
     {
         winner = CleanMove(winner);
@@ -73,7 +73,7 @@ public sealed class RuleSet
         return _beats.ContainsKey(move) || _beats.Values.Any(losers => losers.Contains(move));
     }
 
-    /// <summary>Devuelve 1 si gana el primero, -1 si gana el segundo y 0 si no gana nadie.</summary>
+    //Devuelve 1 si gana el primero, -1 si gana el segundo y 0 si no gana nadie.
     public int Compare(string first, string second)
     {
         first = CheckMove(first);
@@ -98,7 +98,7 @@ public sealed class RuleSet
         return 0;
     }
 
-    /// <summary>Limpia el movimiento y lanza error si no existe; devuelve el movimiento limpio.</summary>
+    // Limpia el movimiento y lanza error si no existe; devuelve el movimiento limpio.
     public string CheckMove(string move)
     {
         move = CleanMove(move);
