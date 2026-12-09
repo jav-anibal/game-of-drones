@@ -2,15 +2,14 @@ using System.Net;
 using System.Net.Http.Json;
 using GameOfDrones.Api.Contracts;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace GameOfDrones.Api.Tests;
 
-public class MatchEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
+public class MatchEndpointsTests : IClassFixture<GameApiFactory>
 {
     private readonly HttpClient _client;
 
-    public MatchEndpointsTests(WebApplicationFactory<Program> factory)
+    public MatchEndpointsTests(GameApiFactory factory)
     {
         _client = factory.CreateClient();
     }

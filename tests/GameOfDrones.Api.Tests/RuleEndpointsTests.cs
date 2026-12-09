@@ -1,12 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using GameOfDrones.Api.Contracts;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace GameOfDrones.Api.Tests;
 
-// Cada clase de tests usa su propia instancia de la API, con reglas por defecto.
-public class RuleEndpointsTests : IClassFixture<WebApplicationFactory<Program>>, IAsyncLifetime
+public class RuleEndpointsTests : IClassFixture<GameApiFactory>, IAsyncLifetime
 {
     private static readonly RuleDto[] DefaultRules =
     {
@@ -17,7 +15,7 @@ public class RuleEndpointsTests : IClassFixture<WebApplicationFactory<Program>>,
 
     private readonly HttpClient _client;
 
-    public RuleEndpointsTests(WebApplicationFactory<Program> factory)
+    public RuleEndpointsTests(GameApiFactory factory)
     {
         _client = factory.CreateClient();
     }
