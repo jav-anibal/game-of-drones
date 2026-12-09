@@ -6,6 +6,8 @@ Piedra, papel o tijera para dos jugadores con reglas configurables. Gana quien l
 
 **Demo:** https://games-of-drones.vercel.app
 
+![Turno, resultado de la ronda y final de una partida](docs/screenshot.png)
+
 ## Stack
 
 - Angular 22, signals y Vitest
