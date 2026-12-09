@@ -7,22 +7,22 @@ public sealed class RuleSetTests
     {
         var rules = new RuleSet();
 
-        Assert.Equal(1, rules.Compare("Paper", "Rock"));
-        Assert.Equal(1, rules.Compare("Rock", "Scissors"));
-        Assert.Equal(1, rules.Compare("Scissors", "Paper"));
+        Assert.Equal(1, rules.Compare("Papel", "Piedra"));
+        Assert.Equal(1, rules.Compare("Piedra", "Tijera"));
+        Assert.Equal(1, rules.Compare("Tijera", "Papel"));
 
-        Assert.Equal(-1, rules.Compare("Rock", "Paper"));
-        Assert.Equal(0, rules.Compare("rock", "ROCK"));
+        Assert.Equal(-1, rules.Compare("Piedra", "Papel"));
+        Assert.Equal(0, rules.Compare("piedra", "PIEDRA"));
     }
 
     [Fact]
     public void AddRule_NewRule_Works()
     {
         var rules = new RuleSet();
-        rules.AddRule("Lizard", "Paper");
+        rules.AddRule("Lizard", "Papel");
 
-        Assert.Equal(1, rules.Compare("Lizard", "Paper"));
-        Assert.Equal(-1, rules.Compare("Paper", "Lizard"));
+        Assert.Equal(1, rules.Compare("Lizard", "Papel"));
+        Assert.Equal(-1, rules.Compare("Papel", "Lizard"));
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class RuleSetTests
     {
         var rules = new RuleSet();
 
-        Assert.Throws<GameException>(() => rules.AddRule("Rock", "Rock"));
+        Assert.Throws<GameException>(() => rules.AddRule("Piedra", "Piedra"));
     }
 
     [Fact]
@@ -38,27 +38,27 @@ public sealed class RuleSetTests
     {
         var rules = new RuleSet();
 
-        Assert.Throws<GameException>(() => rules.Compare("Spock", "Rock"));
+        Assert.Throws<GameException>(() => rules.Compare("Spock", "Piedra"));
     }
 
     [Fact]
     public void Compare_NoRule_ReturnsZero()
     {
         var rules = new RuleSet();
-        rules.AddRule("Scissors", "String");
+        rules.AddRule("Tijera", "String");
         rules.AddRule("String", "Dog");
-        rules.AddRule("Dog", "Paper");
+        rules.AddRule("Dog", "Papel");
 
-        Assert.Equal(0, rules.Compare("Rock", "Dog"));
+        Assert.Equal(0, rules.Compare("Piedra", "Dog"));
     }
 
     [Fact]
     public void RemoveRule_Existing_Works()
     {
         var rules = new RuleSet();
-        rules.RemoveRule("Scissors", "Paper");
+        rules.RemoveRule("Tijera", "Papel");
 
-        Assert.Equal(0, rules.Compare("Scissors", "Paper"));
+        Assert.Equal(0, rules.Compare("Tijera", "Papel"));
     }
 
     [Fact]
@@ -76,24 +76,24 @@ public sealed class RuleSetTests
     {
         var rules = new RuleSet();
 
-        Assert.Throws<GameException>(() => rules.RemoveRule("Rock", "Paper"));
+        Assert.Throws<GameException>(() => rules.RemoveRule("Piedra", "Papel"));
     }
 
     [Fact]
     public void AddRule_Reverse_Throws()
     {
         var rules = new RuleSet();
-        Assert.Throws<GameException>(() => rules.AddRule("Rock", "Paper"));
+        Assert.Throws<GameException>(() => rules.AddRule("Piedra", "Papel"));
     }
 
     [Fact]
     public void AddRule_ReverseAfterRemove_Works()
     {
         var rules = new RuleSet();
-        rules.RemoveRule("Paper", "Rock");
-        rules.AddRule("Rock", "Paper");
+        rules.RemoveRule("Papel", "Piedra");
+        rules.AddRule("Piedra", "Papel");
 
-        Assert.Equal(1, rules.Compare("Rock", "Paper"));
+        Assert.Equal(1, rules.Compare("Piedra", "Papel"));
     }
 
     [Fact]
@@ -102,17 +102,17 @@ public sealed class RuleSetTests
         var rules = new RuleSet().Rules.ToList();
 
         Assert.Equal(3, rules.Count);
-        Assert.Contains(("Paper", "Rock"), rules);
+        Assert.Contains(("Papel", "Piedra"), rules);
     }
 
     [Fact]
     public void Rules_AfterRemove_DoesNotListIt()
     {
         var rules = new RuleSet();
-        rules.RemoveRule("Rock", "Scissors");
+        rules.RemoveRule("Piedra", "Tijera");
 
         Assert.Equal(2, rules.Rules.Count());
-        Assert.DoesNotContain(("Rock", "Scissors"), rules.Rules);
+        Assert.DoesNotContain(("Piedra", "Tijera"), rules.Rules);
     }
 
     [Fact]
@@ -121,6 +121,6 @@ public sealed class RuleSetTests
         var rules = new RuleSet(new[] { ("Fire", "Ice") });
 
         Assert.Equal(1, rules.Compare("Fire", "Ice"));
-        Assert.Throws<GameException>(() => rules.Compare("Rock", "Paper"));
+        Assert.Throws<GameException>(() => rules.Compare("Piedra", "Papel"));
     }
 }

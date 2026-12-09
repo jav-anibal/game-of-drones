@@ -9,9 +9,9 @@ public sealed class RuleSet
 
     private static readonly (string Winner, string Loser)[] DefaultRules =
     {
-        ("Paper", "Rock"),
-        ("Rock", "Scissors"),
-        ("Scissors", "Paper")
+        ("Papel", "Piedra"),
+        ("Piedra", "Tijera"),
+        ("Tijera", "Papel")
     };
 
     public RuleSet() : this(DefaultRules)

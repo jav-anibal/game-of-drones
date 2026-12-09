@@ -10,9 +10,9 @@ public class RuleEndpointsTests : IClassFixture<WebApplicationFactory<Program>>,
 {
     private static readonly RuleDto[] DefaultRules =
     {
-        new("Paper", "Rock"),
-        new("Rock", "Scissors"),
-        new("Scissors", "Paper")
+        new("Papel", "Piedra"),
+        new("Piedra", "Tijera"),
+        new("Tijera", "Papel")
     };
 
     private readonly HttpClient _client;
@@ -33,17 +33,17 @@ public class RuleEndpointsTests : IClassFixture<WebApplicationFactory<Program>>,
     [Fact]
     public async Task AddRule_NewRule_IsListed()
     {
-        var response = await _client.PostAsJsonAsync("/rules", new RuleDto("Lizard", "Paper"));
+        var response = await _client.PostAsJsonAsync("/rules", new RuleDto("Lizard", "Papel"));
         var rules = await _client.GetFromJsonAsync<List<RuleDto>>("/rules");
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Contains(new RuleDto("Lizard", "Paper"), rules!);
+        Assert.Contains(new RuleDto("Lizard", "Papel"), rules!);
     }
 
     [Fact]
     public async Task AddRule_Reverse_ReturnsBadRequest()
     {
-        var response = await _client.PostAsJsonAsync("/rules", new RuleDto("Rock", "Paper"));
+        var response = await _client.PostAsJsonAsync("/rules", new RuleDto("Piedra", "Papel"));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -51,7 +51,7 @@ public class RuleEndpointsTests : IClassFixture<WebApplicationFactory<Program>>,
     [Fact]
     public async Task RemoveRule_Missing_ReturnsBadRequest()
     {
-        var response = await _client.DeleteAsync("/rules?winner=Rock&loser=Paper");
+        var response = await _client.DeleteAsync("/rules?winner=Piedra&loser=Papel");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

@@ -49,7 +49,7 @@ public sealed class MatchTests
     {
         var match = CreateMatch();
 
-        match.Play("Rock");
+        match.Play("Piedra");
 
         Assert.Equal("Bob", match.NextPlayer);
         Assert.Equal(1, match.Round);
@@ -62,8 +62,8 @@ public sealed class MatchTests
     {
         var match = CreateMatch();
 
-        match.Play("Paper");
-        match.Play("Rock");
+        match.Play("Papel");
+        match.Play("Piedra");
 
         Assert.Equal(1, match.Score1);
         Assert.Equal(0, match.Score2);
@@ -76,8 +76,8 @@ public sealed class MatchTests
     {
         var match = CreateMatch();
 
-        match.Play("Rock");
-        match.Play("Paper");
+        match.Play("Piedra");
+        match.Play("Papel");
 
         Assert.Equal(0, match.Score1);
         Assert.Equal(1, match.Score2);
@@ -97,11 +97,11 @@ public sealed class MatchTests
     {
         var match = CreateMatch();
 
-        PlayRound(match, "Paper", "Rock");
-        PlayRound(match, "Rock", "Rock");
+        PlayRound(match, "Papel", "Piedra");
+        PlayRound(match, "Piedra", "Piedra");
 
-        Assert.Equal(new RoundResult(1, "Paper", "Rock", "Alice"), match.Rounds[0]);
-        Assert.Equal(new RoundResult(2, "Rock", "Rock", null), match.Rounds[1]);
+        Assert.Equal(new RoundResult(1, "Papel", "Piedra", "Alice"), match.Rounds[0]);
+        Assert.Equal(new RoundResult(2, "Piedra", "Piedra", null), match.Rounds[1]);
     }
 
     [Fact]
@@ -109,8 +109,8 @@ public sealed class MatchTests
     {
         var match = CreateMatch();
 
-        match.Play("Rock");
-        match.Play("Rock");
+        match.Play("Piedra");
+        match.Play("Piedra");
 
         Assert.Equal(0, match.Score1);
         Assert.Equal(0, match.Score2);
@@ -128,8 +128,8 @@ public sealed class MatchTests
     {
         var match = CreateMatch();
 
-        PlayRound(match, "Paper", "Rock");
-        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Papel", "Piedra");
+        PlayRound(match, "Papel", "Piedra");
 
         Assert.Null(match.Winner);
     }
@@ -139,9 +139,9 @@ public sealed class MatchTests
     {
         var match = CreateMatch();
 
-        PlayRound(match, "Paper", "Rock");
-        PlayRound(match, "Paper", "Rock");
-        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Papel", "Piedra");
+        PlayRound(match, "Papel", "Piedra");
+        PlayRound(match, "Papel", "Piedra");
 
         Assert.Equal("Alice", match.Winner);
         Assert.Equal(3, match.Score1);
@@ -152,9 +152,9 @@ public sealed class MatchTests
     {
         var match = CreateMatch();
 
-        PlayRound(match, "Rock", "Paper");
-        PlayRound(match, "Rock", "Paper");
-        PlayRound(match, "Rock", "Paper");
+        PlayRound(match, "Piedra", "Papel");
+        PlayRound(match, "Piedra", "Papel");
+        PlayRound(match, "Piedra", "Papel");
 
         Assert.Equal("Bob", match.Winner);
     }
@@ -163,11 +163,11 @@ public sealed class MatchTests
     public void Play_AfterMatchOver_Throws()
     {
         var match = CreateMatch();
-        PlayRound(match, "Paper", "Rock");
-        PlayRound(match, "Paper", "Rock");
-        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Papel", "Piedra");
+        PlayRound(match, "Papel", "Piedra");
+        PlayRound(match, "Papel", "Piedra");
 
-        Assert.Throws<GameException>(() => match.Play("Rock"));
+        Assert.Throws<GameException>(() => match.Play("Piedra"));
         Assert.Equal(3, match.Score1);
     }
 }

@@ -48,7 +48,7 @@ public class MatchEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var created = await _client.PostAsJsonAsync("/matches", new { Player1Name = "Alice", Player2Name = "Bob" });
 
-        var response = await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Rock" });
+        var response = await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Piedra" });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var state = await response.Content.ReadFromJsonAsync<MatchResponse>();
@@ -63,8 +63,8 @@ public class MatchEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
 
         for (var round = 0; round < 3; round++)
         {
-            await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Rock" });
-            await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Scissors" });
+            await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Piedra" });
+            await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Tijera" });
         }
 
         var wins = await _client.GetFromJsonAsync<List<WinsResponse>>("/wins");
@@ -76,8 +76,8 @@ public class MatchEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var created = await _client.PostAsJsonAsync("/matches", new { Player1Name = "Alice", Player2Name = "Bob" });
 
-        await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Paper" });
-        var response = await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Rock" });
+        await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Papel" });
+        var response = await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Piedra" });
 
         var state = await response.Content.ReadFromJsonAsync<MatchResponse>();
         var round = Assert.Single(state!.Rounds);

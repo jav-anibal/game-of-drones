@@ -24,7 +24,7 @@ public static class RuleEndpoints
         return Results.Created("/rules", rule);
     }
 
-    // DELETE /rules?winner=Rock&loser=Scissors
+    // DELETE /rules?winner=Piedra&loser=Tijera
     private static IResult RemoveRule(string winner, string loser, RuleSet rules)
     {
         rules.RemoveRule(winner, loser);
