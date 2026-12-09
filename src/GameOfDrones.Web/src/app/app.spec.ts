@@ -31,6 +31,13 @@ describe('App', () => {
       .find((button) => button.textContent?.trim() === label)!
       .click();
 
+  const startMatch = (player1Name: string, player2Name: string) => {
+    const [player1, player2] = (fixture.nativeElement as HTMLElement).querySelectorAll('input');
+    player1.value = player1Name;
+    player2.value = player2Name;
+    click('Empezar');
+  };
+
   beforeEach(async () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -51,11 +58,7 @@ describe('App', () => {
   });
 
   it('empieza una partida con los nombres introducidos', async () => {
-    const [player1, player2] = (fixture.nativeElement as HTMLElement).querySelectorAll('input');
-    player1.value = 'Ana';
-    player2.value = 'Luis';
-
-    click('Empezar');
+    startMatch('Ana', 'Luis');
     const request = http.expectOne('/matches');
     expect(request.request.body).toEqual({ player1Name: 'Ana', player2Name: 'Luis' });
     request.flush(match);
@@ -66,7 +69,7 @@ describe('App', () => {
   });
 
   it('ofrece un botón por cada movimiento y envía la jugada', async () => {
-    click('Empezar');
+    startMatch('Ana', 'Luis');
     http.expectOne('/matches').flush(match);
     await fixture.whenStable();
 
@@ -80,7 +83,7 @@ describe('App', () => {
   });
 
   it('muestra el error que devuelve la API', async () => {
-    click('Empezar');
+    startMatch('Ana', 'ana');
     http
       .expectOne('/matches')
       .flush(

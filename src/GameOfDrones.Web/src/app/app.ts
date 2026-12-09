@@ -10,6 +10,10 @@ import { GameApi, Match, Rule, Wins } from './game-api';
 export class App {
   private readonly api = inject(GameApi);
 
+  // Debe coincidir con Match.ScoreToWin en el dominio.
+  protected readonly scoreToWin = 3;
+  protected readonly pips = Array.from({ length: this.scoreToWin }, (_, i) => i);
+
   protected readonly rules = signal<Rule[]>([]);
   protected readonly wins = signal<Wins[]>([]);
   protected readonly match = signal<Match | null>(null);
