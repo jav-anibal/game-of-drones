@@ -1,43 +1,77 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
-import { GameApi, Match, Rule, Wins } from './game-api';
+import { GameApi, Match, Round, Rule, Wins } from './game-api';
+import { Icon, MoveIcon } from './icons';
+
+type Panel = 'rules' | 'ranking' | null;
 
 @Component({
   selector: 'app-root',
+  imports: [Icon, MoveIcon],
   templateUrl: './app.html',
 })
 export class App {
   private readonly api = inject(GameApi);
 
-  // Debe coincidir con Match.ScoreToWin en el dominio.
-  protected readonly scoreToWin = 3;
-  protected readonly pips = Array.from({ length: this.scoreToWin }, (_, i) => i);
-
   protected readonly rules = signal<Rule[]>([]);
-  protected readonly wins = signal<Wins[]>([]);
+  // Nulo mientras se carga la clasificación.
+  protected readonly wins = signal<Wins[] | null>(null);
   protected readonly match = signal<Match | null>(null);
+  protected readonly panel = signal<Panel>(null);
   protected readonly error = signal('');
+
+  // Ronda recién terminada, visible hasta que los jugadores continúan.
+  protected readonly lastRound = signal<Round | null>(null);
 
   protected readonly moves = computed(() => [
     ...new Set(this.rules().flatMap((rule) => [rule.winner, rule.loser])),
   ]);
 
   constructor() {
-    this.loadLobby();
+    this.loadRules();
   }
 
   protected start(player1Name: string, player2Name: string) {
-    this.run(this.api.createMatch(player1Name, player2Name), (match) => this.match.set(match));
+    this.run(this.api.createMatch(player1Name, player2Name), (match) => {
+      this.lastRound.set(null);
+      this.match.set(match);
+    });
   }
 
   protected play(matchId: string, move: string) {
-    this.run(this.api.playMove(matchId, move), (match) => this.match.set(match));
+    const playedRounds = this.match()?.rounds.length ?? 0;
+
+    this.run(this.api.playMove(matchId, move), (match) => {
+      if (match.rounds.length > playedRounds) {
+        this.lastRound.set(match.rounds[match.rounds.length - 1]);
+      }
+      this.match.set(match);
+    });
   }
 
-  protected newGame() {
+  protected continue() {
+    this.lastRound.set(null);
+  }
+
+  protected rematch(match: Match) {
+    this.start(match.player1Name, match.player2Name);
+  }
+
+  protected leave() {
     this.match.set(null);
-    this.loadLobby();
+    this.lastRound.set(null);
+    this.loadRules();
+  }
+
+  protected openPanel(panel: Panel) {
+    this.error.set('');
+    this.panel.set(panel);
+
+    if (panel === 'ranking') {
+      this.wins.set(null);
+      this.run(this.api.getWins(), (wins) => this.wins.set(wins));
+    }
   }
 
   protected addRule(winner: string, loser: string) {
@@ -46,11 +80,6 @@ export class App {
 
   protected removeRule(rule: Rule) {
     this.run(this.api.removeRule(rule), () => this.loadRules());
-  }
-
-  private loadLobby() {
-    this.loadRules();
-    this.run(this.api.getWins(), (wins) => this.wins.set(wins));
   }
 
   private loadRules() {

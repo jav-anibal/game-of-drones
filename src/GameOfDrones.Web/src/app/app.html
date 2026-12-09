@@ -1,160 +1,194 @@
-<header class="masthead">
-  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M8 8l16 16M24 8L8 24" />
-    <circle cx="8" cy="8" r="5" />
-    <circle cx="24" cy="8" r="5" />
-    <circle cx="8" cy="24" r="5" />
-    <circle cx="24" cy="24" r="5" />
-    <rect class="body" x="12" y="12" width="8" height="8" rx="2" />
-  </svg>
-  <div>
-    <h1>Game of Drones</h1>
-    <p>Piedra, papel o tijera. Gana quien llegue antes a {{ scoreToWin }} rondas.</p>
-  </div>
-</header>
+<main class="screen">
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
 
-@if (error()) {
-  <p class="alert" role="alert">{{ error() }}</p>
-}
+  @if (match(); as m) {
+    @if (lastRound(); as round) {
+      <section class="card game">
+        <p class="players">
+          {{ m.player1Name }} <span aria-hidden="true">·</span> {{ m.player2Name }}
+        </p>
+        <p class="score">{{ m.score1 }} - {{ m.score2 }}</p>
 
-@if (match(); as m) {
-  <main class="match">
-    <section class="card scoreboard" aria-label="Marcador">
-      <div class="player p1" [class.active]="!m.winner && m.nextPlayer === m.player1Name">
-        <span class="name">{{ m.player1Name }}</span>
-        <strong class="score">{{ m.score1 }}</strong>
-        <span class="pips" aria-hidden="true">
-          @for (pip of pips; track pip) {
-            <i [class.on]="pip < m.score1"></i>
+        <div class="versus">
+          <figure>
+            <app-move-icon [move]="round.move1" />
+            <figcaption>{{ round.move1 }}</figcaption>
+          </figure>
+          <span class="vs">vs</span>
+          <figure>
+            <app-move-icon [move]="round.move2" />
+            <figcaption>{{ round.move2 }}</figcaption>
+          </figure>
+        </div>
+
+        <p class="outcome" role="status">
+          @if (round.winner) {
+            <app-icon name="trophy" />
+            ¡{{ round.winner }} gana la ronda!
+          } @else {
+            Empate
           }
-        </span>
-      </div>
+        </p>
 
-      <span class="round">{{ m.winner ? 'Final' : 'Ronda ' + m.round }}</span>
-
-      <div class="player p2" [class.active]="!m.winner && m.nextPlayer === m.player2Name">
-        <span class="name">{{ m.player2Name }}</span>
-        <strong class="score">{{ m.score2 }}</strong>
-        <span class="pips" aria-hidden="true">
-          @for (pip of pips; track pip) {
-            <i [class.on]="pip < m.score2"></i>
-          }
-        </span>
-      </div>
-    </section>
-
-    @if (m.winner) {
-      <section
-        class="card result"
-        [class.p1]="m.winner === m.player1Name"
-        [class.p2]="m.winner === m.player2Name"
-      >
-        <h2>{{ m.winner }} gana la partida</h2>
-        <p>{{ m.score1 }} - {{ m.score2 }} en {{ m.rounds.length }} rondas</p>
-        <button class="primary" (click)="newGame()">Nueva partida</button>
+        <button class="primary round" aria-label="Continuar" (click)="continue()">
+          <app-icon name="arrow-right" />
+        </button>
+      </section>
+    } @else if (m.winner) {
+      <section class="card final">
+        <app-icon class="trophy" name="trophy" />
+        <h1>{{ m.winner }}</h1>
+        <p class="caption">gana la partida</p>
+        <p class="score">{{ m.score1 }} - {{ m.score2 }}</p>
+        <button class="secondary" (click)="rematch(m)">
+          <app-icon name="replay" />
+          Revancha
+        </button>
+        <button class="text" (click)="leave()">Nueva partida</button>
       </section>
     } @else {
-      <section
-        class="card turn"
-        [class.p1]="m.nextPlayer === m.player1Name"
-        [class.p2]="m.nextPlayer === m.player2Name"
-      >
-        <h2 aria-live="polite">Turno de {{ m.nextPlayer }}</h2>
-        <p class="hint">Elige sin que mire tu rival.</p>
+      <section class="card game">
+        <p class="players">
+          {{ m.player1Name }} <span aria-hidden="true">·</span> {{ m.player2Name }}
+        </p>
+        <p class="score">{{ m.score1 }} - {{ m.score2 }}</p>
+        <p class="caption">Ronda {{ m.round }}</p>
+        <p class="turn" aria-live="polite">
+          Turno de <strong>{{ m.nextPlayer }}</strong>
+        </p>
+
         <div class="moves">
           @for (move of moves(); track move) {
-            <button class="move" (click)="play(m.id, move)">{{ move }}</button>
+            <button class="move" (click)="play(m.id, move)">
+              <app-move-icon [move]="move" />
+              <span>{{ move }}</span>
+            </button>
           }
         </div>
+
+        <button class="text" (click)="leave()">Abandonar</button>
       </section>
     }
-
-    @if (m.rounds.length) {
-      <section class="card">
-        <h2>Rondas</h2>
-        <ol class="rounds">
-          @for (round of m.rounds; track round.number) {
-            <li>
-              <span class="number">{{ round.number }}</span>
-              <span class="versus">{{ round.move1 }} <small>contra</small> {{ round.move2 }}</span>
-              <span
-                class="badge"
-                [class.p1]="round.winner === m.player1Name"
-                [class.p2]="round.winner === m.player2Name"
-              >
-                {{ round.winner ?? 'Empate' }}
-              </span>
-            </li>
-          }
-        </ol>
-      </section>
-    }
-
-    @if (!m.winner) {
-      <button class="quiet leave" (click)="newGame()">Abandonar partida</button>
-    }
-  </main>
-} @else {
-  <main class="lobby">
-    <section class="card start">
-      <h2>Nueva partida</h2>
-      <form (submit)="$event.preventDefault(); start(player1.value, player2.value)">
-        <label class="p1">
-          Jugador 1
-          <input #player1 autocomplete="off" required />
-        </label>
-        <label class="p2">
-          Jugador 2
-          <input #player2 autocomplete="off" required />
-        </label>
-        <button class="primary" type="submit">Empezar</button>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>Reglas</h2>
-      <ul class="rules">
-        @for (rule of rules(); track rule.winner + rule.loser) {
-          <li>
-            <span
-              ><strong>{{ rule.winner }}</strong> vence a <strong>{{ rule.loser }}</strong></span
-            >
-            <button
-              class="icon"
-              [attr.aria-label]="'Quitar regla: ' + rule.winner + ' vence a ' + rule.loser"
-              (click)="removeRule(rule)"
-            >
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+  } @else {
+    @switch (panel()) {
+      @case ('rules') {
+        <section class="card panel">
+          <header>
+            <button class="icon-button" aria-label="Volver" (click)="openPanel(null)">
+              <app-icon name="arrow-left" />
             </button>
-          </li>
-        } @empty {
-          <li class="empty">Añade al menos una regla para jugar.</li>
-        }
-      </ul>
-      <form class="add-rule" (submit)="$event.preventDefault(); addRule(winner.value, loser.value)">
-        <input #winner placeholder="Ganador" aria-label="Movimiento ganador" required />
-        <span>vence a</span>
-        <input #loser placeholder="Perdedor" aria-label="Movimiento perdedor" required />
-        <button type="submit">Añadir</button>
-      </form>
-    </section>
+            <h2>Reglas</h2>
+          </header>
 
-    <section class="card">
-      <h2>Clasificación</h2>
-      @if (wins().length) {
-        <ol class="ranking">
-          @for (entry of wins(); track entry.player) {
-            <li>
-              <span class="name">{{ entry.player }}</span>
-              <span class="wins"
-                >{{ entry.wins }} {{ entry.wins === 1 ? 'victoria' : 'victorias' }}</span
-              >
-            </li>
-          }
-        </ol>
-      } @else {
-        <p class="empty">Todavía no hay partidas terminadas.</p>
+          <ul class="list">
+            @for (rule of rules(); track rule.winner + rule.loser) {
+              <li>
+                <span>
+                  <strong>{{ rule.winner }}</strong> vence a <strong>{{ rule.loser }}</strong>
+                </span>
+                <button
+                  class="icon-button"
+                  [attr.aria-label]="'Quitar regla: ' + rule.winner + ' vence a ' + rule.loser"
+                  (click)="removeRule(rule)"
+                >
+                  <app-icon name="close" />
+                </button>
+              </li>
+            } @empty {
+              <li class="empty">Añade al menos una regla para jugar.</li>
+            }
+          </ul>
+
+          <form
+            class="add-rule"
+            (submit)="$event.preventDefault(); addRule(winner.value, loser.value)"
+          >
+            <input #winner placeholder="Ganador" aria-label="Movimiento ganador" required />
+            <span>vence a</span>
+            <input #loser placeholder="Perdedor" aria-label="Movimiento perdedor" required />
+            <button class="secondary" type="submit">Añadir</button>
+          </form>
+        </section>
       }
-    </section>
-  </main>
-}
+      @case ('ranking') {
+        <section class="card panel">
+          <header>
+            <button class="icon-button" aria-label="Volver" (click)="openPanel(null)">
+              <app-icon name="arrow-left" />
+            </button>
+            <h2>Clasificación</h2>
+          </header>
+
+          @if (wins(); as ranking) {
+            @if (ranking.length) {
+              <ol class="list ranking">
+                @for (entry of ranking; track entry.player) {
+                  <li>
+                    <span class="name">{{ entry.player }}</span>
+                    <span class="wins">
+                      {{ entry.wins }} {{ entry.wins === 1 ? 'victoria' : 'victorias' }}
+                    </span>
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="empty">Todavía no hay partidas terminadas.</p>
+            }
+          }
+        </section>
+      }
+      @default {
+        <section class="card lobby">
+          <div class="toolbar">
+            <button class="icon-button" aria-label="Clasificación" (click)="openPanel('ranking')">
+              <app-icon name="trophy" />
+            </button>
+            <button class="icon-button" aria-label="Reglas" (click)="openPanel('rules')">
+              <app-icon name="settings" />
+            </button>
+          </div>
+
+          <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M8 8l16 16M24 8L8 24" />
+            <circle cx="8" cy="8" r="5" />
+            <circle cx="24" cy="8" r="5" />
+            <circle cx="8" cy="24" r="5" />
+            <circle cx="24" cy="24" r="5" />
+            <rect x="12" y="12" width="8" height="8" rx="2" />
+          </svg>
+          <h1>Game of Drones</h1>
+          <p class="caption">Piedra · Papel · Tijera</p>
+
+          <form (submit)="$event.preventDefault(); start(player1.value, player2.value)">
+            <label class="field">
+              <app-icon name="user" />
+              <input
+                #player1
+                placeholder="Jugador 1"
+                aria-label="Jugador 1"
+                autocomplete="off"
+                required
+              />
+            </label>
+            <label class="field">
+              <app-icon name="user" />
+              <input
+                #player2
+                placeholder="Jugador 2"
+                aria-label="Jugador 2"
+                autocomplete="off"
+                required
+              />
+            </label>
+            <button class="primary" type="submit">
+              <app-icon name="play" />
+              Jugar
+            </button>
+          </form>
+        </section>
+      }
+    }
+  }
+</main>
