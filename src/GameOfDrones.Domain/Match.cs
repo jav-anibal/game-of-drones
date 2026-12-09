@@ -4,6 +4,7 @@ public sealed class Match
 {
     private const int ScoreToWin = 3;
     private readonly RuleSet _rules;
+    private readonly List<RoundResult> _rounds = new();
     private string? _move1;
 
     public Match(string player1Name, string player2Name, RuleSet rules)
@@ -14,7 +15,12 @@ public sealed class Match
         // Nombres iguales harían ambiguas las victorias acumuladas.
         if (string.Equals(Player1Name, Player2Name, StringComparison.OrdinalIgnoreCase))
         {
-            throw new GameException("Players must have different names.");
+            throw new GameException("Los jugadores deben tener nombres distintos.");
+        }
+
+        if (rules.Rules.Count == 0)
+        {
+            throw new GameException("Hace falta al menos una regla para jugar.");
         }
 
         _rules = rules;
@@ -24,15 +30,16 @@ public sealed class Match
 
     public string Player2Name { get; }
 
-    // Ronda actual y puntos de cada jugador.
     public int Round { get; private set; } = 1;
 
     public int Score1 { get; private set; }
 
     public int Score2 { get; private set; }
 
-    // Nombre del ganador; es nulo hasta que termina la partida.
+    // Nulo hasta que termina la partida.
     public string? Winner { get; private set; }
+
+    public IReadOnlyList<RoundResult> Rounds => _rounds;
 
     // El jugador 1 abre cada ronda y el jugador 2 la cierra.
     public string NextPlayer => _move1 is null ? Player1Name : Player2Name;
@@ -41,7 +48,7 @@ public sealed class Match
     {
         if (Winner is not null)
         {
-            throw new GameException("The match is already over.");
+            throw new GameException("La partida ya ha terminado.");
         }
 
         move = _rules.CheckMove(move);
@@ -53,15 +60,20 @@ public sealed class Match
         }
 
         var result = _rules.Compare(_move1, move);
+        string? roundWinner = null;
 
         if (result == 1)
         {
             Score1++;
+            roundWinner = Player1Name;
         }
         else if (result == -1)
         {
             Score2++;
+            roundWinner = Player2Name;
         }
+
+        _rounds.Add(new RoundResult(Round, _move1, move, roundWinner));
 
         if (Score1 == ScoreToWin)
         {
@@ -76,12 +88,11 @@ public sealed class Match
         Round++;
     }
 
-    // Quita espacios y rechaza nombres vacíos.
     private static string CleanName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new GameException("Player name cannot be empty.");
+            throw new GameException("El nombre del jugador no puede estar vacío.");
         }
 
         return name.Trim();

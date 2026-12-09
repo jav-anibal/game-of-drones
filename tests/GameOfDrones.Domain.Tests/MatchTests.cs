@@ -85,6 +85,26 @@ public sealed class MatchTests
     }
 
     [Fact]
+    public void NewMatch_NoRules_Throws()
+    {
+        var rules = new RuleSet(Array.Empty<(string, string)>());
+
+        Assert.Throws<GameException>(() => new Match("Alice", "Bob", rules));
+    }
+
+    [Fact]
+    public void Play_FullRound_RecordsResult()
+    {
+        var match = CreateMatch();
+
+        PlayRound(match, "Paper", "Rock");
+        PlayRound(match, "Rock", "Rock");
+
+        Assert.Equal(new RoundResult(1, "Paper", "Rock", "Alice"), match.Rounds[0]);
+        Assert.Equal(new RoundResult(2, "Rock", "Rock", null), match.Rounds[1]);
+    }
+
+    [Fact]
     public void Play_Draw_KeepsScore()
     {
         var match = CreateMatch();
@@ -96,6 +116,7 @@ public sealed class MatchTests
         Assert.Equal(0, match.Score2);
         Assert.Equal(2, match.Round);
     }
+
     private static void PlayRound(Match match, string move1, string move2)
     {
         match.Play(move1);
@@ -149,6 +170,4 @@ public sealed class MatchTests
         Assert.Throws<GameException>(() => match.Play("Rock"));
         Assert.Equal(3, match.Score1);
     }
-
-
 }
