@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using GameOfDrones.Api.Contracts;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace GameOfDrones.Api.Tests;
@@ -69,5 +71,37 @@ public class MatchEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(1, wins!.Single(w => w.Player == alice).Wins);
     }
 
+    [Fact]
+    public async Task PlayMove_FullRound_ReturnsRoundResult()
+    {
+        var created = await _client.PostAsJsonAsync("/matches", new { Player1Name = "Alice", Player2Name = "Bob" });
 
+        await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Paper" });
+        var response = await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Rock" });
+
+        var state = await response.Content.ReadFromJsonAsync<MatchResponse>();
+        var round = Assert.Single(state!.Rounds);
+        Assert.Equal("Alice", round.Winner);
+        Assert.Equal(1, state.Score1);
+    }
+
+    [Fact]
+    public async Task PlayMove_UnknownMove_ReturnsProblemDetails()
+    {
+        var created = await _client.PostAsJsonAsync("/matches", new { Player1Name = "Alice", Player2Name = "Bob" });
+
+        var response = await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Spock" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Contains("Spock", problem!.Detail);
+    }
+
+    [Fact]
+    public async Task GetMatch_Unknown_ReturnsNotFound()
+    {
+        var response = await _client.GetAsync($"/matches/{Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
