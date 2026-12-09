@@ -1,109 +1,41 @@
-<h1>Game of Drones</h1>
+<main>
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
 
-@if (error()) {
-  <p class="error" role="alert">{{ error() }}</p>
-}
-
-@if (match(); as m) {
-  <section class="card">
-    <div class="scoreboard">
-      <div class="player">
-        <span>{{ m.player1Name }}</span>
-        <strong>{{ m.score1 }}</strong>
-      </div>
-      <span class="round">{{ m.winner ? 'Final' : 'Ronda ' + m.round }}</span>
-      <div class="player">
-        <span>{{ m.player2Name }}</span>
-        <strong>{{ m.score2 }}</strong>
-      </div>
-    </div>
-
-    @if (m.winner) {
-      <h2>{{ m.winner }} gana la partida</h2>
-      <button class="primary" (click)="newGame()">Nueva partida</button>
+  @if (match(); as match) {
+    @if (lastRound(); as round) {
+      <app-round-screen [match]="match" [round]="round" (next)="nextRound()" />
+    } @else if (match.winner) {
+      <app-final-screen [match]="match" (rematch)="rematch(match)" (leave)="leave()" />
     } @else {
-      <h2>Turno de {{ m.nextPlayer }}</h2>
-      <div class="moves">
-        @for (move of moves(); track move) {
-          <button (click)="play(m.id, move)">{{ move }}</button>
-        }
-      </div>
+      <app-turn-screen
+        [match]="match"
+        [moves]="moves()"
+        (play)="play(match, $event)"
+        (leave)="leave()"
+      />
     }
-  </section>
-
-  @if (m.rounds.length) {
-    <section class="card">
-      <h2>Rondas</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>{{ m.player1Name }}</th>
-            <th>{{ m.player2Name }}</th>
-            <th>Ganador</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (round of m.rounds; track round.number) {
-            <tr>
-              <td>{{ round.number }}</td>
-              <td>{{ round.move1 }}</td>
-              <td>{{ round.move2 }}</td>
-              <td>{{ round.winner ?? 'Empate' }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </section>
-  }
-} @else {
-  <section class="card">
-    <h2>Nueva partida</h2>
-    <form (submit)="$event.preventDefault(); start(player1.value, player2.value)">
-      <input #player1 placeholder="Jugador 1" aria-label="Jugador 1" />
-      <input #player2 placeholder="Jugador 2" aria-label="Jugador 2" />
-      <button class="primary" type="submit">Empezar</button>
-    </form>
-  </section>
-
-  <section class="card">
-    <h2>Reglas</h2>
-    <ul class="rules">
-      @for (rule of rules(); track rule.winner + rule.loser) {
-        <li>
-          <span>{{ rule.winner }} vence a {{ rule.loser }}</span>
-          <button class="link" (click)="removeRule(rule)">Quitar</button>
-        </li>
-      } @empty {
-        <li>Añade al menos una regla para jugar.</li>
+  } @else {
+    @switch (panel()) {
+      @case ('rules') {
+        <app-rules-screen
+          [rules]="rules()"
+          (add)="addRule($event)"
+          (remove)="removeRule($event)"
+          (back)="closePanel()"
+        />
       }
-    </ul>
-    <form class="inline" (submit)="$event.preventDefault(); addRule(winner.value, loser.value)">
-      <input #winner placeholder="Ganador" aria-label="Movimiento ganador" />
-      <input #loser placeholder="Perdedor" aria-label="Movimiento perdedor" />
-      <button type="submit">Añadir</button>
-    </form>
-  </section>
-
-  @if (wins().length) {
-    <section class="card">
-      <h2>Clasificación</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Jugador</th>
-            <th>Victorias</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (entry of wins(); track entry.player) {
-            <tr>
-              <td>{{ entry.player }}</td>
-              <td>{{ entry.wins }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </section>
+      @case ('ranking') {
+        <app-ranking-screen [ranking]="ranking()" (back)="closePanel()" />
+      }
+      @default {
+        <app-lobby-screen
+          (start)="start($event)"
+          (openRules)="openPanel('rules')"
+          (openRanking)="openPanel('ranking')"
+        />
+      }
+    }
   }
-}
+</main>
