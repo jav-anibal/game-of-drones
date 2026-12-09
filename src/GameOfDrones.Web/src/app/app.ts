@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { GameApi, Match, Rule } from './game-api';
+import { Observable } from 'rxjs';
+import { GameApi, Match, Rule, Wins } from './game-api';
 
 @Component({
   selector: 'app-root',
@@ -8,65 +9,58 @@ import { GameApi, Match, Rule } from './game-api';
 })
 export class App {
   private readonly api = inject(GameApi);
-  protected readonly rules = signal<Rule[]>([]);
 
+  protected readonly rules = signal<Rule[]>([]);
+  protected readonly wins = signal<Wins[]>([]);
   protected readonly match = signal<Match | null>(null);
   protected readonly error = signal('');
+
   protected readonly moves = computed(() => [
     ...new Set(this.rules().flatMap((rule) => [rule.winner, rule.loser])),
   ]);
 
   constructor() {
-    this.loadRules();
+    this.loadLobby();
   }
 
   protected start(player1Name: string, player2Name: string) {
-    this.api.createMatch(player1Name, player2Name).subscribe({
-      next: (match) => this.showMatch(match),
-      error: (response) => this.showError(response),
-    });
+    this.run(this.api.createMatch(player1Name, player2Name), (match) => this.match.set(match));
   }
 
   protected play(matchId: string, move: string) {
-    this.api.playMove(matchId, move).subscribe({
-      next: (match) => this.showMatch(match),
-      error: (response) => this.showError(response),
-    });
+    this.run(this.api.playMove(matchId, move), (match) => this.match.set(match));
   }
 
   protected newGame() {
     this.match.set(null);
-    this.loadRules();
+    this.loadLobby();
   }
 
   protected addRule(winner: string, loser: string) {
-    this.api.addRule({ winner, loser }).subscribe({
-      next: () => this.rulesChanged(),
-      error: (response) => this.showError(response),
-    });
+    this.run(this.api.addRule({ winner, loser }), () => this.loadRules());
   }
 
   protected removeRule(rule: Rule) {
-    this.api.removeRule(rule).subscribe({
-      next: () => this.rulesChanged(),
-      error: (response) => this.showError(response),
-    });
+    this.run(this.api.removeRule(rule), () => this.loadRules());
+  }
+
+  private loadLobby() {
+    this.loadRules();
+    this.run(this.api.getWins(), (wins) => this.wins.set(wins));
   }
 
   private loadRules() {
-    this.api.getRules().subscribe((rules) => this.rules.set(rules));
+    this.run(this.api.getRules(), (rules) => this.rules.set(rules));
   }
 
-  private showMatch(match: Match) {
-    this.error.set('');
-    this.match.set(match);
-  }
-  private rulesChanged() {
-    this.error.set('');
-    this.loadRules();
-  }
-
-  private showError(response: HttpErrorResponse) {
-    this.error.set(response.error?.error ?? 'Something went wrong.');
+  private run<T>(request: Observable<T>, onSuccess: (value: T) => void) {
+    request.subscribe({
+      next: (value) => {
+        this.error.set('');
+        onSuccess(value);
+      },
+      error: (response: HttpErrorResponse) =>
+        this.error.set(response.error?.detail ?? 'No se ha podido conectar con el servidor.'),
+    });
   }
 }
