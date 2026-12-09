@@ -1,14 +1,15 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
+using GameOfDrones.Api.Contracts;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GameOfDrones.Api.Tests;
 
-public class MatchEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
+public class MatchEndpointsTests : IClassFixture<GameApiFactory>
 {
     private readonly HttpClient _client;
 
-    public MatchEndpointsTests(WebApplicationFactory<Program> factory)
+    public MatchEndpointsTests(GameApiFactory factory)
     {
         _client = factory.CreateClient();
     }
@@ -46,7 +47,7 @@ public class MatchEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var created = await _client.PostAsJsonAsync("/matches", new { Player1Name = "Alice", Player2Name = "Bob" });
 
-        var response = await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Rock" });
+        var response = await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Piedra" });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var state = await response.Content.ReadFromJsonAsync<MatchResponse>();
@@ -61,13 +62,45 @@ public class MatchEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
 
         for (var round = 0; round < 3; round++)
         {
-            await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Rock" });
-            await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Scissors" });
+            await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Piedra" });
+            await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Tijera" });
         }
 
         var wins = await _client.GetFromJsonAsync<List<WinsResponse>>("/wins");
         Assert.Equal(1, wins!.Single(w => w.Player == alice).Wins);
     }
 
+    [Fact]
+    public async Task PlayMove_FullRound_ReturnsRoundResult()
+    {
+        var created = await _client.PostAsJsonAsync("/matches", new { Player1Name = "Alice", Player2Name = "Bob" });
 
+        await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Papel" });
+        var response = await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Piedra" });
+
+        var state = await response.Content.ReadFromJsonAsync<MatchResponse>();
+        var round = Assert.Single(state!.Rounds);
+        Assert.Equal("Alice", round.Winner);
+        Assert.Equal(1, state.Score1);
+    }
+
+    [Fact]
+    public async Task PlayMove_UnknownMove_ReturnsProblemDetails()
+    {
+        var created = await _client.PostAsJsonAsync("/matches", new { Player1Name = "Alice", Player2Name = "Bob" });
+
+        var response = await _client.PostAsJsonAsync($"{created.Headers.Location}/moves", new { Move = "Spock" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Contains("Spock", problem!.Detail);
+    }
+
+    [Fact]
+    public async Task GetMatch_Unknown_ReturnsNotFound()
+    {
+        var response = await _client.GetAsync($"/matches/{Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

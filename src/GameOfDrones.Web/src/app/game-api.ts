@@ -6,6 +6,13 @@ export interface Rule {
   loser: string;
 }
 
+export interface Round {
+  number: number;
+  move1: string;
+  move2: string;
+  winner: string | null;
+}
+
 export interface Match {
   id: string;
   player1Name: string;
@@ -15,6 +22,12 @@ export interface Match {
   score2: number;
   nextPlayer: string;
   winner: string | null;
+  rounds: Round[];
+}
+
+export interface Wins {
+  player: string;
+  wins: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -25,13 +38,6 @@ export class GameApi {
     return this.http.get<Rule[]>('/rules');
   }
 
-  createMatch(player1Name: string, player2Name: string) {
-    return this.http.post<Match>('/matches', { player1Name, player2Name });
-  }
-
-  playMove(matchId: string, move: string) {
-    return this.http.post<Match>(`/matches/${matchId}/moves`, { move });
-  }
   addRule(rule: Rule) {
     return this.http.post<Rule>('/rules', rule);
   }
@@ -40,5 +46,17 @@ export class GameApi {
     return this.http.delete<void>('/rules', {
       params: { winner: rule.winner, loser: rule.loser },
     });
+  }
+
+  getWins() {
+    return this.http.get<Wins[]>('/wins');
+  }
+
+  createMatch(player1Name: string, player2Name: string) {
+    return this.http.post<Match>('/matches', { player1Name, player2Name });
+  }
+
+  playMove(matchId: string, move: string) {
+    return this.http.post<Match>(`/matches/${matchId}/moves`, { move });
   }
 }

@@ -1,14 +1,8 @@
-namespace GameOfDrones.Api.Data;
-
 using Microsoft.EntityFrameworkCore;
 
+namespace GameOfDrones.Api.Data;
 
-public class GameDbContext : DbContext
+public class GameDbContext(DbContextOptions<GameDbContext> options) : DbContext(options)
 {
-    public GameDbContext(DbContextOptions<GameDbContext> options) : base(options)
-    {
-    }
-
     public DbSet<MatchRecord> Matches => Set<MatchRecord>();
-
 }

@@ -1,41 +1,109 @@
 <h1>Game of Drones</h1>
 
 @if (error()) {
-  <p>{{ error() }}</p>
+  <p class="error" role="alert">{{ error() }}</p>
 }
 
 @if (match(); as m) {
-  <p>Round {{ m.round }}</p>
-  <p>{{ m.player1Name }}: {{ m.score1 }} - {{ m.player2Name }}: {{ m.score2 }}</p>
+  <section class="card">
+    <div class="scoreboard">
+      <div class="player">
+        <span>{{ m.player1Name }}</span>
+        <strong>{{ m.score1 }}</strong>
+      </div>
+      <span class="round">{{ m.winner ? 'Final' : 'Ronda ' + m.round }}</span>
+      <div class="player">
+        <span>{{ m.player2Name }}</span>
+        <strong>{{ m.score2 }}</strong>
+      </div>
+    </div>
 
-  @if (m.winner) {
-    <h2>{{ m.winner }} wins the match!</h2>
-    <button (click)="newGame()">Play again</button>
-  } @else {
-    <h2>{{ m.nextPlayer }}, choose your move</h2>
-    @for (move of moves(); track move) {
-      <button (click)="play(m.id, move)">{{ move }}</button>
+    @if (m.winner) {
+      <h2>{{ m.winner }} gana la partida</h2>
+      <button class="primary" (click)="newGame()">Nueva partida</button>
+    } @else {
+      <h2>Turno de {{ m.nextPlayer }}</h2>
+      <div class="moves">
+        @for (move of moves(); track move) {
+          <button (click)="play(m.id, move)">{{ move }}</button>
+        }
+      </div>
     }
+  </section>
+
+  @if (m.rounds.length) {
+    <section class="card">
+      <h2>Rondas</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>{{ m.player1Name }}</th>
+            <th>{{ m.player2Name }}</th>
+            <th>Ganador</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (round of m.rounds; track round.number) {
+            <tr>
+              <td>{{ round.number }}</td>
+              <td>{{ round.move1 }}</td>
+              <td>{{ round.move2 }}</td>
+              <td>{{ round.winner ?? 'Empate' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
   }
 } @else {
-  <h2>Enter the players' names</h2>
-  <input #player1 placeholder="Player 1 name" />
-  <input #player2 placeholder="Player 2 name" />
-  <button class="start" (click)="start(player1.value, player2.value)">Start</button>
+  <section class="card">
+    <h2>Nueva partida</h2>
+    <form (submit)="$event.preventDefault(); start(player1.value, player2.value)">
+      <input #player1 placeholder="Jugador 1" aria-label="Jugador 1" />
+      <input #player2 placeholder="Jugador 2" aria-label="Jugador 2" />
+      <button class="primary" type="submit">Empezar</button>
+    </form>
+  </section>
 
-  <hr />
+  <section class="card">
+    <h2>Reglas</h2>
+    <ul class="rules">
+      @for (rule of rules(); track rule.winner + rule.loser) {
+        <li>
+          <span>{{ rule.winner }} vence a {{ rule.loser }}</span>
+          <button class="link" (click)="removeRule(rule)">Quitar</button>
+        </li>
+      } @empty {
+        <li>Añade al menos una regla para jugar.</li>
+      }
+    </ul>
+    <form class="inline" (submit)="$event.preventDefault(); addRule(winner.value, loser.value)">
+      <input #winner placeholder="Ganador" aria-label="Movimiento ganador" />
+      <input #loser placeholder="Perdedor" aria-label="Movimiento perdedor" />
+      <button type="submit">Añadir</button>
+    </form>
+  </section>
 
-  <h2>Customize the game</h2>
-  <p>Change which move beats which. Changes apply to the next game.</p>
-  <ul>
-    @for (rule of rules(); track rule.winner + rule.loser) {
-      <li>
-        {{ rule.winner }} beats {{ rule.loser }}
-        <button (click)="removeRule(rule)">Remove</button>
-      </li>
-    }
-  </ul>
-  <input #winner placeholder="Winner move" />
-  <input #loser placeholder="Loser move" />
-  <button class="add-rule" (click)="addRule(winner.value, loser.value)">Add rule</button>
+  @if (wins().length) {
+    <section class="card">
+      <h2>Clasificación</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Jugador</th>
+            <th>Victorias</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of wins(); track entry.player) {
+            <tr>
+              <td>{{ entry.player }}</td>
+              <td>{{ entry.wins }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
 }
