@@ -1,5 +1,3 @@
-using GameOfDrones.Domain;
-
 namespace GameOfDrones.Domain.Tests;
 
 public sealed class RuleSetTests
@@ -64,6 +62,16 @@ public sealed class RuleSetTests
     }
 
     [Fact]
+    public void RemoveRule_LastRuleOfMove_ForgetsMove()
+    {
+        var rules = new RuleSet(new[] { ("Fire", "Ice") });
+        rules.RemoveRule("Fire", "Ice");
+
+        Assert.Empty(rules.Rules);
+        Assert.Throws<GameException>(() => rules.CheckMove("Fire"));
+    }
+
+    [Fact]
     public void RemoveRule_Missing_Throws()
     {
         var rules = new RuleSet();
@@ -76,7 +84,6 @@ public sealed class RuleSetTests
     {
         var rules = new RuleSet();
         Assert.Throws<GameException>(() => rules.AddRule("Rock", "Paper"));
-
     }
 
     [Fact]
@@ -87,8 +94,8 @@ public sealed class RuleSetTests
         rules.AddRule("Rock", "Paper");
 
         Assert.Equal(1, rules.Compare("Rock", "Paper"));
-
     }
+
     [Fact]
     public void Rules_Default_ListsThreeRules()
     {

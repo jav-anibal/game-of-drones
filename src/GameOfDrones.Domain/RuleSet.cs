@@ -1,11 +1,12 @@
 namespace GameOfDrones.Domain;
 
+// Seguro para hilos: la API comparte una instancia entre peticiones.
 public sealed class RuleSet
 {
     // Cada movimiento clave vence a todos los movimientos de su conjunto.
     private readonly Dictionary<string, HashSet<string>> _beats = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Lock _lock = new();
 
-    // Reglas clásicas de Piedra-Papel-Tijera.
     private static readonly (string Winner, string Loser)[] DefaultRules =
     {
         ("Paper", "Rock"),
@@ -13,12 +14,11 @@ public sealed class RuleSet
         ("Scissors", "Paper")
     };
 
-    // Sin parámetros: usa las reglas por defecto.
     public RuleSet() : this(DefaultRules)
     {
     }
 
-    // Con lista: usa solo esas reglas, sin mezclar las de por defecto.
+    // Usa solo las reglas recibidas, sin mezclarlas con las de por defecto.
     public RuleSet(IEnumerable<(string Winner, string Loser)> rules)
     {
         foreach (var (winner, loser) in rules)
@@ -27,9 +27,19 @@ public sealed class RuleSet
         }
     }
 
-    // Convierte el diccionario en una lista de pares (ganador, perdedor).
-    public IEnumerable<(string Winner, string Loser)> Rules =>
-        _beats.SelectMany(pair => pair.Value.Select(loser => (Winner: pair.Key, Loser: loser)));
+    public IReadOnlyList<(string Winner, string Loser)> Rules
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _beats
+                    .SelectMany(pair => pair.Value.Select(loser => (Winner: pair.Key, Loser: loser)))
+                    .ToList();
+            }
+        }
+    }
+
     public void AddRule(string winner, string loser)
     {
         winner = CleanMove(winner);
@@ -37,43 +47,47 @@ public sealed class RuleSet
 
         if (string.Equals(winner, loser, StringComparison.OrdinalIgnoreCase))
         {
-            throw new GameException("A move cannot beat itself.");
+            throw new GameException("Un movimiento no puede vencerse a sí mismo.");
         }
 
-        // Una regla inversa haría que el resultado dependa del orden de los argumentos.
-        if (_beats.TryGetValue(loser, out var reverse) && reverse.Contains(winner))
+        lock (_lock)
         {
-            throw new GameException($"'{loser}' already beats '{winner}'.");
-        }
+            // Una regla inversa haría que el resultado dependa del orden de los argumentos.
+            if (_beats.TryGetValue(loser, out var reverse) && reverse.Contains(winner))
+            {
+                throw new GameException($"'{loser}' ya vence a '{winner}'.");
+            }
 
-        if (!_beats.TryGetValue(winner, out var losers))
-        {
-            losers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            _beats[winner] = losers;
-        }
+            if (!_beats.TryGetValue(winner, out var losers))
+            {
+                losers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                _beats[winner] = losers;
+            }
 
-        losers.Add(loser);
+            losers.Add(loser);
+        }
     }
 
-    // Quita una regla existente; lanza error si no existe
     public void RemoveRule(string winner, string loser)
     {
         winner = CleanMove(winner);
         loser = CleanMove(loser);
 
-        if (!_beats.TryGetValue(winner, out var losers) || !losers.Remove(loser))
+        lock (_lock)
         {
-            throw new GameException($"No rule exists where '{winner}' beats '{loser}'.");
+            if (!_beats.TryGetValue(winner, out var losers) || !losers.Remove(loser))
+            {
+                throw new GameException($"No existe ninguna regla en la que '{winner}' venza a '{loser}'.");
+            }
+
+            if (losers.Count == 0)
+            {
+                _beats.Remove(winner);
+            }
         }
     }
 
-    // Espera un movimiento ya limpio.
-    private bool Exists(string move)
-    {
-        return _beats.ContainsKey(move) || _beats.Values.Any(losers => losers.Contains(move));
-    }
-
-    //Devuelve 1 si gana el primero, -1 si gana el segundo y 0 si no gana nadie.
+    // Devuelve 1 si gana el primero, -1 si gana el segundo y 0 si no gana nadie.
     public int Compare(string first, string second)
     {
         first = CheckMove(first);
@@ -84,28 +98,34 @@ public sealed class RuleSet
             return 0;
         }
 
-        if (_beats.TryGetValue(first, out var firstBeats) && firstBeats.Contains(second))
+        lock (_lock)
         {
-            return 1;
-        }
+            if (_beats.TryGetValue(first, out var firstBeats) && firstBeats.Contains(second))
+            {
+                return 1;
+            }
 
-        if (_beats.TryGetValue(second, out var secondBeats) && secondBeats.Contains(first))
-        {
-            return -1;
+            if (_beats.TryGetValue(second, out var secondBeats) && secondBeats.Contains(first))
+            {
+                return -1;
+            }
         }
 
         // Movimientos conocidos sin regla entre ellos: no gana nadie.
         return 0;
     }
 
-    // Limpia el movimiento y lanza error si no existe; devuelve el movimiento limpio.
+    // Devuelve el movimiento limpio o lanza error si no existe.
     public string CheckMove(string move)
     {
         move = CleanMove(move);
 
-        if (!Exists(move))
+        lock (_lock)
         {
-            throw new GameException($"Unknown move '{move}'.");
+            if (!_beats.ContainsKey(move) && !_beats.Values.Any(losers => losers.Contains(move)))
+            {
+                throw new GameException($"Movimiento desconocido: '{move}'.");
+            }
         }
 
         return move;
@@ -115,7 +135,7 @@ public sealed class RuleSet
     {
         if (string.IsNullOrWhiteSpace(move))
         {
-            throw new GameException("Move cannot be empty.");
+            throw new GameException("El movimiento no puede estar vacío.");
         }
 
         return move.Trim();
