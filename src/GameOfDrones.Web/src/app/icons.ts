@@ -1,11 +1,10 @@
 import { Component, computed, input } from '@angular/core';
 
-export type IconName =
+type IconName =
   'user' | 'play' | 'settings' | 'trophy' | 'arrow-right' | 'arrow-left' | 'replay' | 'close';
 
 @Component({
   selector: 'app-icon',
-  host: { class: 'icon' },
   template: `
     <svg viewBox="0 0 24 24" aria-hidden="true">
       @switch (name()) {
@@ -40,6 +39,26 @@ export type IconName =
       }
     </svg>
   `,
+  // Las variables permiten a quien usa el icono cambiar relleno y trazo.
+  styles: `
+    :host {
+      display: inline-grid;
+      flex: none;
+      inline-size: 1.25rem;
+    }
+
+    svg {
+      fill: var(--icon-fill, none);
+      stroke: var(--icon-stroke, currentColor);
+      stroke-width: var(--icon-stroke-width, 2);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .solid {
+      fill: currentColor;
+    }
+  `,
 })
 export class Icon {
   readonly name = input.required<IconName>();
@@ -54,7 +73,6 @@ const moveShapes: Record<string, 'rock' | 'paper' | 'scissors'> = {
 
 @Component({
   selector: 'app-move-icon',
-  host: { class: 'move-icon' },
   template: `
     @if (shape(); as shape) {
       <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -77,6 +95,25 @@ const moveShapes: Record<string, 'rock' | 'paper' | 'scissors'> = {
           }
         }
       </svg>
+    }
+  `,
+  styles: `
+    :host {
+      display: grid;
+      inline-size: 3.5rem;
+      color: var(--color-text);
+    }
+
+    svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .rock {
+      fill: var(--color-rock);
     }
   `,
 })

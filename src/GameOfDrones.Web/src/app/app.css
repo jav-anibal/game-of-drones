@@ -1,0 +1,17 @@
+main {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: min(100%, 24rem);
+  place-content: center;
+  min-block-size: 100dvh;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  color: var(--color-danger);
+  background: var(--color-surface);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-control);
+}

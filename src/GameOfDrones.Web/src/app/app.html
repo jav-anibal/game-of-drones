@@ -1,185 +1,40 @@
-<main class="screen">
+<main>
   @if (error()) {
     <p class="alert" role="alert">{{ error() }}</p>
   }
 
-  @if (match(); as m) {
+  @if (match(); as match) {
     @if (lastRound(); as round) {
-      <section class="card game">
-        <p class="players">
-          {{ m.player1Name }} <span aria-hidden="true">·</span> {{ m.player2Name }}
-        </p>
-        <p class="score">{{ m.score1 }} - {{ m.score2 }}</p>
-
-        <div class="versus">
-          <figure>
-            <app-move-icon [move]="round.move1" />
-            <figcaption>{{ round.move1 }}</figcaption>
-          </figure>
-          <span class="vs">vs</span>
-          <figure>
-            <app-move-icon [move]="round.move2" />
-            <figcaption>{{ round.move2 }}</figcaption>
-          </figure>
-        </div>
-
-        <p class="outcome" role="status">
-          @if (round.winner) {
-            <app-icon name="trophy" />
-            ¡{{ round.winner }} gana la ronda!
-          } @else {
-            Empate
-          }
-        </p>
-
-        <button class="primary round" aria-label="Continuar" (click)="continue()">
-          <app-icon name="arrow-right" />
-        </button>
-      </section>
-    } @else if (m.winner) {
-      <section class="card final">
-        <app-icon class="trophy" name="trophy" />
-        <h1>{{ m.winner }}</h1>
-        <p class="caption">gana la partida</p>
-        <p class="score">{{ m.score1 }} - {{ m.score2 }}</p>
-        <button class="secondary" (click)="rematch(m)">
-          <app-icon name="replay" />
-          Revancha
-        </button>
-        <button class="text" (click)="leave()">Nueva partida</button>
-      </section>
+      <app-round-screen [match]="match" [round]="round" (next)="nextRound()" />
+    } @else if (match.winner) {
+      <app-final-screen [match]="match" (rematch)="rematch(match)" (leave)="leave()" />
     } @else {
-      <section class="card game">
-        <p class="players">
-          {{ m.player1Name }} <span aria-hidden="true">·</span> {{ m.player2Name }}
-        </p>
-        <p class="score">{{ m.score1 }} - {{ m.score2 }}</p>
-        <p class="caption">Ronda {{ m.round }}</p>
-        <p class="turn" aria-live="polite">
-          Turno de <strong>{{ m.nextPlayer }}</strong>
-        </p>
-
-        <div class="moves">
-          @for (move of moves(); track move) {
-            <button class="move" (click)="play(m.id, move)">
-              <app-move-icon [move]="move" />
-              <span>{{ move }}</span>
-            </button>
-          }
-        </div>
-
-        <button class="text" (click)="leave()">Abandonar</button>
-      </section>
+      <app-turn-screen
+        [match]="match"
+        [moves]="moves()"
+        (play)="play(match, $event)"
+        (leave)="leave()"
+      />
     }
   } @else {
     @switch (panel()) {
       @case ('rules') {
-        <section class="card panel">
-          <header>
-            <button class="icon-button" aria-label="Volver" (click)="openPanel(null)">
-              <app-icon name="arrow-left" />
-            </button>
-            <h2>Reglas</h2>
-          </header>
-
-          <ul class="list">
-            @for (rule of rules(); track rule.winner + rule.loser) {
-              <li>
-                <span>
-                  <strong>{{ rule.winner }}</strong> vence a <strong>{{ rule.loser }}</strong>
-                </span>
-                <button
-                  class="icon-button"
-                  [attr.aria-label]="'Quitar regla: ' + rule.winner + ' vence a ' + rule.loser"
-                  (click)="removeRule(rule)"
-                >
-                  <app-icon name="close" />
-                </button>
-              </li>
-            } @empty {
-              <li class="empty">Añade al menos una regla para jugar.</li>
-            }
-          </ul>
-
-          <form
-            class="add-rule"
-            (submit)="$event.preventDefault(); addRule(winner.value, loser.value)"
-          >
-            <input #winner placeholder="Ganador" aria-label="Movimiento ganador" required />
-            <span>vence a</span>
-            <input #loser placeholder="Perdedor" aria-label="Movimiento perdedor" required />
-            <button class="secondary" type="submit">Añadir</button>
-          </form>
-        </section>
+        <app-rules-screen
+          [rules]="rules()"
+          (add)="addRule($event)"
+          (remove)="removeRule($event)"
+          (back)="closePanel()"
+        />
       }
       @case ('ranking') {
-        <section class="card panel">
-          <header>
-            <button class="icon-button" aria-label="Volver" (click)="openPanel(null)">
-              <app-icon name="arrow-left" />
-            </button>
-            <h2>Clasificación</h2>
-          </header>
-
-          @if (wins(); as ranking) {
-            @if (ranking.length) {
-              <ol class="list ranking">
-                @for (entry of ranking; track entry.player) {
-                  <li>
-                    <span class="name">{{ entry.player }}</span>
-                    <span class="wins">
-                      {{ entry.wins }} {{ entry.wins === 1 ? 'victoria' : 'victorias' }}
-                    </span>
-                  </li>
-                }
-              </ol>
-            } @else {
-              <p class="empty">Todavía no hay partidas terminadas.</p>
-            }
-          }
-        </section>
+        <app-ranking-screen [ranking]="ranking()" (back)="closePanel()" />
       }
       @default {
-        <section class="card lobby">
-          <div class="toolbar">
-            <button class="icon-button" aria-label="Clasificación" (click)="openPanel('ranking')">
-              <app-icon name="trophy" />
-            </button>
-            <button class="icon-button" aria-label="Reglas" (click)="openPanel('rules')">
-              <app-icon name="settings" />
-            </button>
-          </div>
-
-          <h1>Game of Drones</h1>
-          <p class="caption">Piedra · Papel · Tijera</p>
-
-          <form (submit)="$event.preventDefault(); start(player1.value, player2.value)">
-            <label class="field">
-              <app-icon name="user" />
-              <input
-                #player1
-                placeholder="Jugador 1"
-                aria-label="Jugador 1"
-                autocomplete="off"
-                required
-              />
-            </label>
-            <label class="field">
-              <app-icon name="user" />
-              <input
-                #player2
-                placeholder="Jugador 2"
-                aria-label="Jugador 2"
-                autocomplete="off"
-                required
-              />
-            </label>
-            <button class="primary" type="submit">
-              <app-icon name="play" />
-              Jugar
-            </button>
-          </form>
-        </section>
+        <app-lobby-screen
+          (start)="start($event)"
+          (openRules)="openPanel('rules')"
+          (openRanking)="openPanel('ranking')"
+        />
       }
     }
   }

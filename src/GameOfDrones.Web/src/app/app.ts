@@ -2,26 +2,32 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { GameApi, Match, Round, Rule, Wins } from './game-api';
-import { Icon, MoveIcon } from './icons';
+import { FinalScreen } from './screens/final-screen';
+import { LobbyScreen, Players } from './screens/lobby-screen';
+import { RankingScreen } from './screens/ranking-screen';
+import { RoundScreen } from './screens/round-screen';
+import { RulesScreen } from './screens/rules-screen';
+import { TurnScreen } from './screens/turn-screen';
 
-type Panel = 'rules' | 'ranking' | null;
+type Panel = 'rules' | 'ranking';
 
+// Guarda el estado del juego y decide qué pantalla se muestra.
 @Component({
   selector: 'app-root',
-  imports: [Icon, MoveIcon],
+  imports: [LobbyScreen, RulesScreen, RankingScreen, TurnScreen, RoundScreen, FinalScreen],
   templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class App {
   private readonly api = inject(GameApi);
 
-  protected readonly rules = signal<Rule[]>([]);
-  // Nulo mientras se carga la clasificación.
-  protected readonly wins = signal<Wins[] | null>(null);
-  protected readonly match = signal<Match | null>(null);
-  protected readonly panel = signal<Panel>(null);
   protected readonly error = signal('');
+  protected readonly panel = signal<Panel | null>(null);
+  protected readonly rules = signal<Rule[]>([]);
+  protected readonly ranking = signal<Wins[] | null>(null);
+  protected readonly match = signal<Match | null>(null);
 
-  // Ronda recién terminada, visible hasta que los jugadores continúan.
+  // Ronda recién terminada; se muestra hasta que los jugadores continúan.
   protected readonly lastRound = signal<Round | null>(null);
 
   protected readonly moves = computed(() => [
@@ -32,30 +38,28 @@ export class App {
     this.loadRules();
   }
 
-  protected start(player1Name: string, player2Name: string) {
-    this.run(this.api.createMatch(player1Name, player2Name), (match) => {
+  protected start({ player1Name, player2Name }: Players) {
+    this.call(this.api.createMatch(player1Name, player2Name), (match) => {
       this.lastRound.set(null);
       this.match.set(match);
     });
   }
 
-  protected play(matchId: string, move: string) {
-    const playedRounds = this.match()?.rounds.length ?? 0;
-
-    this.run(this.api.playMove(matchId, move), (match) => {
-      if (match.rounds.length > playedRounds) {
-        this.lastRound.set(match.rounds[match.rounds.length - 1]);
+  protected play(match: Match, move: string) {
+    this.call(this.api.playMove(match.id, move), (updated) => {
+      if (updated.rounds.length > match.rounds.length) {
+        this.lastRound.set(updated.rounds.at(-1)!);
       }
-      this.match.set(match);
+      this.match.set(updated);
     });
   }
 
-  protected continue() {
+  protected nextRound() {
     this.lastRound.set(null);
   }
 
   protected rematch(match: Match) {
-    this.start(match.player1Name, match.player2Name);
+    this.start({ player1Name: match.player1Name, player2Name: match.player2Name });
   }
 
   protected leave() {
@@ -69,24 +73,30 @@ export class App {
     this.panel.set(panel);
 
     if (panel === 'ranking') {
-      this.wins.set(null);
-      this.run(this.api.getWins(), (wins) => this.wins.set(wins));
+      this.ranking.set(null);
+      this.call(this.api.getWins(), (ranking) => this.ranking.set(ranking));
     }
   }
 
-  protected addRule(winner: string, loser: string) {
-    this.run(this.api.addRule({ winner, loser }), () => this.loadRules());
+  protected closePanel() {
+    this.error.set('');
+    this.panel.set(null);
+  }
+
+  protected addRule(rule: Rule) {
+    this.call(this.api.addRule(rule), () => this.loadRules());
   }
 
   protected removeRule(rule: Rule) {
-    this.run(this.api.removeRule(rule), () => this.loadRules());
+    this.call(this.api.removeRule(rule), () => this.loadRules());
   }
 
   private loadRules() {
-    this.run(this.api.getRules(), (rules) => this.rules.set(rules));
+    this.call(this.api.getRules(), (rules) => this.rules.set(rules));
   }
 
-  private run<T>(request: Observable<T>, onSuccess: (value: T) => void) {
+  // Lanza la petición y muestra el error de la API si falla.
+  private call<T>(request: Observable<T>, onSuccess: (value: T) => void) {
     request.subscribe({
       next: (value) => {
         this.error.set('');
