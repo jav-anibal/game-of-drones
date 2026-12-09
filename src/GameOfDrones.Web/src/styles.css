@@ -203,6 +203,8 @@
   /* Inicio */
 
   .lobby {
+    padding-block-start: 4rem;
+
     .toolbar {
       position: absolute;
       inset-block-start: 1rem;
@@ -231,17 +233,6 @@
     button.primary {
       margin-block-start: 0.75rem;
       font-size: 1.125rem;
-    }
-  }
-
-  .logo {
-    inline-size: 4rem;
-    fill: none;
-    stroke: var(--color-accent);
-    stroke-width: 2;
-
-    rect {
-      fill: var(--color-accent);
     }
   }
 
